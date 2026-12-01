@@ -124,3 +124,7 @@ html,body{max-width:100%;overflow-x:hidden}
 /* Illustration sizing for lecture 19. */
 .prose figure:has(img[alt^="l19_"]) { margin: 1.5rem 0; }
 .prose figure img[alt^="l19_"] { display: block; width: 100%; max-width: 100%; height: auto; margin: 0 auto; }
+
+/* Full-width illustrations for mathematical analysis lecture 22. */
+.prose figure:has(img[alt^="l22_"]) { margin: 1.5rem 0; }
+.prose figure img[alt^="l22_"] { display: block; width: 100%; max-width: 100%; height: auto; margin: 0 auto; }
