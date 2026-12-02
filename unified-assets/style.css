@@ -132,3 +132,8 @@ html,body{max-width:100%;overflow-x:hidden}
 /* Full-width illustrations for discrete mathematics lecture 13. */
 .prose figure:has(img[src*="lecture13_assets/"]) { margin: 1.5rem 0; }
 .prose figure img[src*="lecture13_assets/"] { display: block; width: 100%; max-width: 100%; height: auto; margin: 0 auto; }
+
+
+/* Full-width illustrations for mathematical analysis lecture 23. */
+.prose figure:has(img[src*="lecture23_assets/"]) { margin: 1.5rem 0; }
+.prose figure img[src*="lecture23_assets/"] { display: block; width: 100%; max-width: 100%; height: auto; margin: 0 auto; }
