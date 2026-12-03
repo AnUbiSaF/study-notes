@@ -130,12 +130,12 @@ html,body{max-width:100%;overflow-x:hidden}
 .prose figure img[alt^="l22_"] { display: block; width: 100%; max-width: 100%; height: auto; margin: 0 auto; }
 
 /* Full-width illustrations for discrete mathematics lecture 13. */
-.prose figure:has(img[src*="lecture13_assets/"]) { margin: 1.5rem 0; }
-.prose figure img[src*="lecture13_assets/"] { display: block; width: 100%; max-width: 100%; height: auto; margin: 0 auto; }
+.prose figure:has(img[src*="/SVG/lecture13_assets__"]) { margin: 1.5rem 0; }
+.prose figure img[src*="/SVG/lecture13_assets__"] { display: block; width: 100%; max-width: 100%; height: auto; margin: 0 auto; }
 
 /* Full-width illustrations for mathematical analysis lecture 23. */
-.prose figure:has(img[src*="lecture23_assets/"]) { margin: 1.5rem 0; }
-.prose figure img[src*="lecture23_assets/"] { display: block; width: 100%; max-width: 100%; height: auto; margin: 0 auto; }
+.prose figure:has(img[src*="/SVG/lecture23_assets__"]) { margin: 1.5rem 0; }
+.prose figure img[src*="/SVG/lecture23_assets__"] { display: block; width: 100%; max-width: 100%; height: auto; margin: 0 auto; }
 
 .topbar-actions{display:flex;align-items:center;gap:9px;min-width:0}.next-material{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:38px;padding:0 13px;border:1px solid #405161;border-radius:11px;background:#1a2530;color:#dce7f1;font:600 11px var(--sans);white-space:nowrap;transition:background .16s,border-color .16s,color .16s}.next-material:hover{background:#263545;border-color:#78906c;color:#d4f19e}.next-material[hidden]{display:none}.next-material:disabled{opacity:.55;cursor:default}
 @media(max-width:660px){.topbar-actions{flex:0 1 54%;gap:7px}.next-material{flex:0 0 36px;width:36px;min-height:36px;padding:0;gap:0;border-radius:10px}.next-label{display:none}.topbar-actions .search{flex:1;width:auto;min-width:0}}
