@@ -7,7 +7,7 @@ content_dir="${site_dir}/content"
 
 mkdir -p "${content_dir}"
 rsync -a --delete --delete-excluded \
-  --exclude '/.quartz-site/' \
+  --exclude '/.site-content/' \
   --exclude '/.obsidian/' \
   --exclude '/.pnpm-store/' \
   --exclude '/_backups/' \
@@ -36,4 +36,4 @@ sed -i '' '/^- \[\[Машинное обучение\]\]$/d' "${content_dir}/ind
 find "${content_dir}" -type f -name '*.md' -exec \
   sed -i '' 's/\[\[00 — Карта предметов|/[[index|/g' {} +
 
-printf 'Содержимое Quartz синхронизировано из Obsidian.\n'
+printf 'Материалы сайта синхронизированы из Obsidian.\n'
