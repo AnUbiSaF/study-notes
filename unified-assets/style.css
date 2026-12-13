@@ -146,3 +146,158 @@ html,body{max-width:100%;overflow-x:hidden}
 
 .exam-card h3{margin-bottom:8px}.exam-card-note{margin:0 0 13px;color:#8f9dab;font-size:10px;line-height:1.5;overflow-wrap:anywhere}
 @media(max-width:660px){.exam-card h3{margin-bottom:8px}.exam-card-note{margin-bottom:11px}}
+
+.exam-repeat-toggle{width:100%;margin:1rem 0;padding:.85rem 1rem;text-align:left;background:#1a2530;color:var(--ink);border:1px solid #405161;border-radius:10px;font-weight:700}
+.exam-repeat-toggle:hover,.exam-repeat-toggle:focus-visible{border-color:var(--mint)}
+.exam-repeat-toggle::after{content:"＋";float:right;color:var(--mint)}
+.exam-repeat-toggle[aria-expanded="true"]::after{content:"−"}
+.exam-repeat-list[hidden]{display:none}
+
+/* Exam cards share one neutral reading surface, including embedded proofs. */
+.exam-ticket-prose {
+  --exam-ticket-accent: #a7bbc9;
+  --exam-ticket-edge: #34414e;
+  --exam-ticket-surface: #18212b;
+}
+.exam-ticket-prose .callout,
+.exam-ticket-prose .embed-card {
+  background: #151d26;
+  border-color: var(--exam-ticket-edge);
+  border-left-color: var(--exam-ticket-accent);
+}
+.exam-ticket-prose :is(.callout, .embed-card) > summary::before {
+  background: #25313d;
+  color: var(--exam-ticket-accent);
+}
+.exam-ticket-prose :is(.callout, .embed-card)[open] > :is(.callout-body, .embed-body) {
+  padding-inline: clamp(14px, 3vw, 29px);
+  background: var(--exam-ticket-surface);
+}
+.exam-ticket-prose .callout-block {
+  margin: 1.15em 0;
+  padding: .8em 0 .1em;
+  border: 0;
+  border-top: 1px solid var(--exam-ticket-edge);
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+}
+.exam-ticket-prose .callout-block-title,
+.exam-ticket-prose .callout-body p > strong:only-child {
+  color: var(--exam-ticket-accent);
+}
+.exam-ticket-prose .callout-body p:has(> strong:only-child) {
+  margin-block: 1.05em .35em;
+}
+.exam-ticket-prose .exam-repeat-toggle:hover,
+.exam-ticket-prose .exam-repeat-toggle:focus-visible {
+  border-color: var(--exam-ticket-accent);
+}
+.exam-ticket-prose .exam-repeat-toggle::after {
+  color: var(--exam-ticket-accent);
+}
+
+/* Separate the reading stages without giving every block its own color. */
+.exam-ticket-prose :is(.callout-block, .exam-stage) {
+  margin: 1.15em 0;
+  padding: clamp(12px, 2vw, 18px);
+  border: 1px solid #364553;
+  border-radius: 9px;
+  background: #202c38;
+}
+.exam-ticket-prose :is(.callout-block, .exam-stage).exam-stage-statement {
+  border-left: 3px solid #94b5ca;
+  background: #253645;
+}
+.exam-ticket-prose :is(.callout-block, .exam-stage).exam-stage-proof {
+  border-left: 3px solid #647c91;
+  background: #141d27;
+}
+.exam-ticket-prose :is(.callout-block-title, .exam-stage-title) {
+  display: block;
+  margin: 0 0 .6em;
+  color: #e7eff6;
+  font-size: .96em;
+  font-weight: 800;
+}
+.exam-ticket-prose .callout-body .exam-stage-title > strong {
+  color: inherit;
+}
+.exam-ticket-prose .exam-stage > :last-child {
+  margin-bottom: 0;
+}
+
+.exam-ticket-prose .exam-stage :is(h2,h3,h4,h5,h6).exam-stage-title {
+  margin: 0 0 .65em;
+  padding: 0;
+  border: 0;
+  font: 800 1em var(--sans);
+  color: #e7eff6;
+}
+.exam-ticket-prose .exam-stage > :first-child { margin-top: 0; }
+
+/* Definitions read as a primary statement followed by quieter notes. */
+.exam-ticket-prose details.definition > summary {
+  padding-block: 12px;
+  min-height: 46px;
+}
+.exam-ticket-prose details.definition[open] > .callout-body {
+  padding: clamp(11px, 2vw, 22px);
+  font-size: clamp(14px, 1.5vw, 16px);
+  line-height: 1.7;
+  background: #19232d;
+}
+.exam-ticket-prose details.definition .embedded-inline > h1 {
+  margin: 0 0 .75em;
+  font: 800 1.06em var(--sans);
+}
+.exam-ticket-prose details.definition :is(.exam-stage, .callout-block) {
+  margin-block: .8em;
+  padding: clamp(11px, 2.2vw, 20px);
+}
+.exam-ticket-prose details.definition :is(.exam-stage, .callout-block).exam-stage-statement {
+  border: 1px solid #3b5261;
+  border-left: 3px solid #9bb9cd;
+  background: #243543;
+  color: #e6eef5;
+}
+.exam-ticket-prose details.definition :is(.exam-stage, .callout-block).exam-stage-support {
+  padding: .65em .8em;
+  border: 0;
+  border-left: 2px solid #3f5362;
+  border-radius: 0 7px 7px 0;
+  background: #1d2a35;
+}
+.exam-ticket-prose details.definition .exam-stage-support :is(.exam-stage-title, .callout-block-title) {
+  color: #b6c8d6;
+  font-size: .9em;
+}
+.exam-ticket-prose details.definition .exam-stage > p {
+  margin-block: .55em;
+}
+.exam-ticket-prose details.definition .exam-stage > p:first-child {margin-top:0}
+.exam-ticket-prose details.definition .exam-stage > p:last-child {margin-bottom:0}
+.exam-ticket-prose details.definition :is(.exam-stage, .callout-block) mjx-container[display="true"] {
+  margin-block: .7em;
+}
+
+/* Embedded and inline tickets use the same reading size at a given width. */
+.exam-ticket-prose {
+  --exam-ticket-text-size: clamp(13px, 1.15vw, 14px);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+.exam-ticket-prose details.callout[open] > .callout-body {
+  font-size: var(--exam-ticket-text-size);
+  line-height: 1.7;
+}
+.exam-ticket-prose :is(.callout-block-body, .embedded-inline),
+.exam-ticket-prose :is(p, li):not(.exam-stage-title) {
+  font-size: inherit;
+}
+.exam-ticket-prose mjx-container {
+  font-size: calc(var(--exam-ticket-text-size) * 1.15) !important;
+}
+.exam-ticket-prose mjx-container[display="true"] {
+  font-size: calc(var(--exam-ticket-text-size) * 1.25) !important;
+}
