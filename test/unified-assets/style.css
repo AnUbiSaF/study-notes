@@ -2221,3 +2221,13 @@ html[data-theme="light"] .graph-summary em{color:#7a4c02}
 
 .ticket-version-info { margin: 0 0 .45rem; color: var(--muted); font-size: 13px; }
 .ticket-version-info strong { color: var(--text); font-weight: 620; }
+
+/* Keep dependency directions visible in the overview without scaling up the nodes. */
+.atlas-world .overview .graph-plane svg path[data-a][marker-end] {
+  stroke-width: calc(.9px / var(--map-scale, 1));
+}
+.atlas-world .overview .graph-plane svg marker path {
+  transform-box: view-box;
+  transform-origin: 8px 5px;
+  transform: scale(.75);
+}

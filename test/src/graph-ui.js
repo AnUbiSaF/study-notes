@@ -84,11 +84,16 @@ function graphCanvas(initialTopic) {
       return `<a href="#ticket/${encodeURIComponent(id)}" data-node="${esc(id)}" ${state?`data-exam="${esc(state)}"`:""} style="left:${x}px;top:${y}px;width:${nw}px;height:${h}px" title="${esc(label(id))}">${badge?`<small>◆ ${badge}</small>`:""}<span>${esc(label(id))}</span>${pending?'<small class="node-pending">Без ответа</small>':''}</a>`;
     }).join("")}</div>`;
   const plane=stage.firstElementChild, topicInput=$(".graph-topic");
+  const find=$(".graph-search"), results=$(".graph-results"), relatedInput=$(".graph-related");
   topicInput.innerHTML='<option value="">Вся карта</option>'+groups.map(g=>`<option value="${esc(g.id)}">${esc(g.label)}</option>`).join("");
   const nodesById=new Map([...plane.querySelectorAll("[data-node]")].map(el=>[el.dataset.node,el]));
   const saved=graphViewState.get(subject.id);
   let tx=0,ty=0,scale=1,selected="",moved=false,down=false,suppress=0;
   let low=.1;
+  const saveView=()=>graphViewState.set(subject.id,{
+    tx,ty,scale,selected,topic:topicInput.value,
+    showRelated:relatedInput.checked,query:find.value,resultsOpen:results.hasChildNodes()
+  });
   const refresh=()=>{
     plane.style.transform=`translate(${tx}px,${ty}px) scale(${scale})`;
     const wide=scale<.49;
@@ -96,7 +101,7 @@ function graphCanvas(initialTopic) {
     for(const node of nodesById.values()) node.tabIndex=wide?-1:0;
     plane.style.setProperty("--map-scale",scale);
     $(".graph-zoom").textContent=Math.round(scale*100)+"%";
-    graphViewState.set(subject.id,{tx,ty,scale,selected,topic:topicInput.value});
+    saveView();
   };
   function fit(b={x:0,y:0,w:width,h:height}) {
     const rect=frame.getBoundingClientRect();
@@ -180,7 +185,10 @@ function graphCanvas(initialTopic) {
   $("[data-zoom='fit']").onclick=()=>{topicInput.value="";fit()};
   $("[data-zoom='reset']").onclick=()=>{topicInput.value="";selected="";fit();select("")};
   topicInput.onchange=()=>fit(bounds.get(topicInput.value));
-  $(".graph-related").onchange=e=>frame.classList.toggle("show-related",e.target.checked);
+  relatedInput.onchange=()=>{
+    frame.classList.toggle("show-related",relatedInput.checked);
+    saveView();
+  };
   const openButton=section.querySelector(".graph-header [data-fullscreen]");
   const closeButton=section.querySelector(".graph-close");
   let viewportWidth=frame.clientWidth, viewportHeight=frame.clientHeight;
@@ -224,7 +232,6 @@ function graphCanvas(initialTopic) {
       if(next){e.preventDefault();next.focus({preventScroll:true});}
     }
   });
-  const find=$(".graph-search"), results=$(".graph-results");
   const norm=s=>s.toLocaleLowerCase("ru").replace(/ё/g,"е");
   find.placeholder = subject.id === "matan" ? "Название или позиция в таблице" : "Название или номер билета";
   const positionLabel = id => {
@@ -233,7 +240,7 @@ function graphCanvas(initialTopic) {
       ? (node.kind === "t" ? "Теорема " : "Определение ") + node.tablePosition + " (по порядку) · " + label(id)
       : label(id);
   };
-  find.oninput = () => {
+  function renderFind() {
     const query = norm(find.value.trim());
     const byNumber = query.match(/^(?:(билет|теорема|определение)\s+)?№?\s*(\d+)$/);
     const found = query ? nodes.filter(id => {
@@ -251,9 +258,18 @@ function graphCanvas(initialTopic) {
     results.innerHTML = query ? (found.length
       ? found.slice(0, 8).map(id => `<button type="button" data-find="${esc(id)}">${esc(positionLabel(id))}</button>`).join("")
       : "<small>Нет совпадений.</small>") : "";
-  };
+  }
+  find.oninput=()=>{renderFind();saveView();};
   results.onclick=e=>{const id=e.target.closest("[data-find]")?.dataset.find;if(id){results.replaceChildren();select(id,true);nodesById.get(id)?.focus({preventScroll:true});}};
-  find.onkeydown=e=>{if(e.key==="Enter")results.querySelector("button")?.click();if(e.key==="Escape"){find.value="";results.replaceChildren();}};
-  if(saved&&!initialTopic){({tx,ty,scale}=saved);topicInput.value=saved.topic||"";select(saved.selected||"");}
+  find.onkeydown=e=>{if(e.key==="Enter")results.querySelector("button")?.click();if(e.key==="Escape"){find.value="";results.replaceChildren();saveView();}};
+  if(saved&&!initialTopic){
+    ({tx,ty,scale}=saved);
+    topicInput.value=saved.topic||"";
+    relatedInput.checked=!!saved.showRelated;
+    frame.classList.toggle("show-related",relatedInput.checked);
+    find.value=saved.query||"";
+    if(saved.resultsOpen)renderFind();
+    select(saved.selected||"");
+  }
   else {topicInput.value=bounds.has(initialTopic)?initialTopic:"";fit(bounds.get(topicInput.value));}
 }
