@@ -611,7 +611,7 @@ function openDoc(path) {
     location.hash = "doc/" + encodeURIComponent(path);
   else displayDoc(path);
 }
-function displayDoc(path, targetId = "") {
+function displayDoc(path, targetId = "", targetHeading = "") {
   const d = map.get(path);
   if (!d) {
     course();
@@ -778,18 +778,31 @@ function displayDoc(path, targetId = "") {
     track();
     window.onscroll = track;
   } else document.querySelector(".reader").classList.add("no-outline");
+  const directHeadings = targetHeading ? [...$(".prose").children].filter(el =>
+    /^H[1-6]$/.test(el.tagName) && headingKey(el.textContent) === headingKey(targetHeading)
+  ) : [];
+  const heading = directHeadings.length === 1 ? directHeadings[0] : null;
+  if (heading) {
+    heading.tabIndex = -1;
+    heading.style.scrollMarginTop = "calc(var(--head, 0px) + 14px)";
+  }
+  function positionReader() {
+    if (focusedCard) focusedCard.scrollIntoView({ block: "start" });
+    else if (heading) heading.scrollIntoView({ block: "start" });
+    else if (restore > 0) window.scrollTo(0, restore);
+  }
+  const article = $(".article");
   const go = () => {
-    if (currentDoc === d) {
-      if (focusedCard) {
-        focusedCard.scrollIntoView({ block: "start" });
-        focusedCard.querySelector("summary")?.focus({ preventScroll: true });
-      } else if (restore > 0) window.scrollTo(0, restore);
+    if (currentDoc === d && article.isConnected) {
+      positionReader();
+      if (focusedCard) focusedCard.querySelector("summary")?.focus({ preventScroll: true });
+      else if (heading) heading.focus({ preventScroll: true });
       updateBar();
     }
   };
-  if (focusedCard) focusedCard.scrollIntoView({ block: "start" });
-  else if (restore) window.scrollTo(0, restore);
-  typesetMath($(".article"), go);
+  positionReader();
+  if (heading) heading.focus({ preventScroll: true });
+  typesetMath(article, go);
 }
 function decodeRoutePart(value) {
   try { return value ? decodeURIComponent(value) : null; }
@@ -833,8 +846,10 @@ function navigate() {
         id,
       );
   } else if (h.startsWith("#doc/")) {
-    const path = decodeRoutePart(h.slice(5));
-    if (path && map.has(path)) displayDoc(path);
+    const [encodedPath, encodedHeading] = h.slice(5).split("/heading/");
+    const path = decodeRoutePart(encodedPath);
+    const heading = decodeRoutePart(encodedHeading);
+    if (path && map.has(path)) displayDoc(path, "", heading || "");
     else missingStudyMaterial();
   }
   else if (h.startsWith("#section/") || h.startsWith("#archive/")) {

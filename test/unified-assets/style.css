@@ -2218,3 +2218,6 @@ html[data-theme="light"] .graph-summary em{color:#7a4c02}
 .ticket-copy-status { color: var(--muted); font-size: 13px; }
 .ticket-copy-fallback { display: block; width: 100%; min-width: 0; margin-top: .5rem; padding: 8px; border: 1px solid var(--stroke); border-radius: 6px; background: var(--panel); color: var(--text); font: inherit; font-size: 16px; }
 @media (max-width: 890px) { .ticket-copy-link { min-height: 44px; } }
+
+.ticket-version-info { margin: 0 0 .45rem; color: var(--muted); font-size: 13px; }
+.ticket-version-info strong { color: var(--text); font-weight: 620; }

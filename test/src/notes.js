@@ -413,6 +413,7 @@ function render(raw, depth, wikiSlots, sourceDoc) {
             (a[1] || d.title) +
             "](#doc/" +
             encodeURIComponent(d.path) +
+            (heading && heading.charAt(0) !== "^" ? "/heading/" + encodeURIComponent(heading) : "") +
             ")";
     }
     var ext = findGlobalDoc(a[0]);
