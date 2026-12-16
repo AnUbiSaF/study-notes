@@ -1,77 +1,161 @@
-/* Dependency canvas: deterministic longest-path tiers, SVG edges and native links. */
-function graphCanvas(topic) {
-  const section = $(".atlas");
-  const frame = section.querySelector(".graph-frame");
-  const stage = frame.querySelector(".graph-stage");
-  const ids = [...new Set([...(topic.nodes || []), ...topic.edges.flatMap(e => e.slice(0, 2))])];
-  const edges = topic.edges;
-  const related = atlas.related.filter(([a,b]) => ids.includes(a) && ids.includes(b));
-  const levels = new Map(ids.map(id => [id, 0]));
-  for (let pass = 0; pass < ids.length; pass++) {
-    let changed = false;
-    for (const [a,b] of edges) {
-      if (levels.get(b) >= levels.get(a) + 1) continue;
-      levels.set(b, levels.get(a) + 1); changed = true;
+/* One subject, one dependency canvas. World coordinates never depend on viewport. */
+const graphViewState = new Map();
+
+function graphCanvas(initialTopic) {
+  const section = $(".atlas"), frame = $(".graph-frame"),
+    stage = $(".graph-stage"), show = $(".graph-detail");
+  const edges = Array.from(new Map(atlas.edges.map(e=>[e[0]+"\0"+e[1],e])).values());
+  const related = atlas.related;
+  const nodes = [...atlas.index.keys()];
+  const known = typeof examGraphStatus === "undefined" ? {} : (examGraphStatus[subject.id] || {});
+  const exam = id => known[id];
+  const title = id => atlas.index.get(id).title;
+  const label = id => title(id).replace(/\$([^$]+)\$/g, "$1").replace(/\\mathbb\s*R/g,"ℝ").replace(/\\/g,"").replace(/--/g,"–");
+  const member = new Map();
+  for (const t of atlas.topics) for (const id of [...(t.nodes||[]), ...t.edges.flatMap(e=>e.slice(0,2))])
+    if (!member.has(id)) member.set(id,t.id);
+  const groups = atlas.topics.map(t=>({...t,ids:nodes.filter(id=>member.get(id)===t.id)})).filter(t=>t.ids.length);
+  const loose = nodes.filter(id=>!member.has(id));
+  if(loose.length) groups.push({id:"other",label:"Прочие материалы",ids:loose});
+  const positions=new Map(), bounds=new Map(), groupHtml=[];
+  const nw=218, nh=86, dx=239, dy=118, cols=nodes.length>18?2:1, outer=30, inner=22, head=58;
+  let width=0, height=outer;
+  for(let offset=0;offset<groups.length;offset+=cols){
+    let x=outer,rowHeight=0;
+    for(const g of groups.slice(offset,offset+cols)){
+      const members=new Set(g.ids);
+      const local=edges.filter(([a,b])=>members.has(a)&&members.has(b));
+      const level=new Map(g.ids.map(id=>[id,0]));
+      for(let pass=0;pass<g.ids.length;pass++){
+        let changed=false;
+        for(const [a,b] of local) if(level.get(b)<=level.get(a)){level.set(b,level.get(a)+1);changed=true;}
+        if(!changed)break;
+      }
+      const tiers=new Map();
+      for(const id of g.ids){const l=level.get(id);if(!tiers.has(l)) tiers.set(l,[]);tiers.get(l).push(id);}
+      let gy=height+head, maxColumns=1;
+      for(const [,row] of [...tiers].sort(([a],[b])=>a-b)){
+        for(let i=0;i<row.length;i+=3){
+          const line=row.slice(i,i+3);maxColumns=Math.max(maxColumns,line.length);
+          line.forEach((id,j)=>positions.set(id,[x+inner+j*dx,gy]));
+          gy+=dy;
+        }
+      }
+      const w=2*inner+(maxColumns-1)*dx+nw, h=gy-height-dy+nh+inner;
+      bounds.set(g.id,{x,y:height,w,h});
+      groupHtml.push(`<div class="graph-cluster" style="left:${x}px;top:${height}px;width:${w}px;height:${h}px"><b>${esc(g.label)}</b><small>${g.ids.length}</small></div>`);
+      x+=w+outer; rowHeight=Math.max(rowHeight,h);
     }
-    if (!changed) break;
+    width=Math.max(width,x);height+=rowHeight+outer;
   }
-  const tiers = new Map();
-  for (const id of ids) { const i=levels.get(id); if(!tiers.has(i)) tiers.set(i,[]); tiers.get(i).push(id); }
-  let scale = 1, focused = "", optional = false, laidWidth = -1;
-  const nodeLabel = id => atlas.index.get(id).title
-    .replace(/\$[^$]+\$/g, t => t.slice(1,-1).replace(/\\mathbb\s*R/g,"ℝ").replace(/\\/g,""))
-    .replace(/--/g,"–");
-  const show = section.querySelector(".graph-detail");
-  function focus(id, scroll = false) {
-    focused = id;
-    const neighbors = new Set([id,...[...edges, ...related].filter(e => e.slice(0,2).includes(id)).flatMap(e => e.slice(0,2))]);
-    stage.querySelectorAll("[data-node]").forEach(el => {
-      el.classList.toggle("selected", el.dataset.node === id);
-      el.classList.toggle("dim", !!id && !neighbors.has(el.dataset.node));
-    });
-    stage.querySelectorAll("path[data-a]").forEach(el => el.classList.toggle("dim", !!id && id !== el.dataset.a && id !== el.dataset.b));
-    const el = Array.from(stage.querySelectorAll("[data-node]")).find(el => el.dataset.node === id);
-    if (scroll && el) { frame.scrollTo({left:el.offsetLeft * scale - frame.clientWidth / 3, top:el.offsetTop * scale - frame.clientHeight / 3}); el.focus({preventScroll:true}); }
-    const notes = edges.filter(e => e.slice(0,2).includes(id)).map(([a,b,why]) => `<li><b>${esc(nodeLabel(a))} → ${esc(nodeLabel(b))}</b> ${esc(why)}</li>`);
-    show.innerHTML = id ? `<b>${esc(nodeLabel(id))}</b> ${atlasLink(id, "Открыть материал")}${notes.length ? "<ul>"+notes.join("")+"</ul>" : ""}` : "Выбери узел в поиске или наведи на него, чтобы проследить связи.";
-  }
-  function draw() {
-    const mobile = frame.clientWidth < 650, cw = mobile ? Math.min(174, Math.max(136, (frame.clientWidth-48)/2)) : 220, ch = 82, gap = mobile ? 24 : 38, pad = 12, columns = [...tiers].sort(([a],[b]) => a-b).map(([,row])=>row);
-    const max = Math.max(1,...columns.map(x=>x.length));
-    const unitX=cw+gap, unitY=ch+gap;
-    const width=pad*2+(mobile ? max : columns.length)*unitX-gap;
-    const height=pad*2+(mobile ? columns.length : max)*unitY-gap;
-    const pos = new Map();
-    columns.forEach((column, i) => column.forEach((id,j) => pos.set(id,mobile ?
-      [pad+(max-column.length)*unitX/2+j*unitX,pad+i*unitY] :
-      [pad+i*unitX,pad+(max-column.length)*unitY/2+j*unitY])));
-    function path([a,b], isRelated) {
-      const [x,y]=pos.get(a),[u,v]=pos.get(b);
-      const q=mobile? `M${x+cw/2},${y+ch} C${x+cw/2},${(y+ch+v)/2} ${u+cw/2},${(y+ch+v)/2} ${u+cw/2},${v-3}`:
-        `M${x+cw},${y+ch/2} C${(x+cw+u)/2},${y+ch/2} ${(x+cw+u)/2},${v+ch/2} ${u-3},${v+ch/2}`;
-      const line=isRelated?`M${x+cw/2},${y+ch/2} L${u+cw/2},${v+ch/2}`:q;
-      return `<path data-a="${esc(a)}" data-b="${esc(b)}" class="${isRelated?"optional":""}" d="${line}" ${isRelated?"":'marker-end="url(#dependency-arrow)"'} />`;
+
+  function path([a,b], isRelated) {
+    const [x,y]=positions.get(a),[u,v]=positions.get(b);
+    const same=member.get(a)===member.get(b), downward=v>=y+nh;
+    let d;
+    if(same&&downward) {
+      const m=(y+nh+v)/2;
+      d=`M${x+nw/2},${y+nh} C${x+nw/2},${m} ${u+nw/2},${m} ${u+nw/2},${v-3}`;
+    } else {
+      const right=u>=x, sx=right?x+nw:x, ex=right?u-3:u+nw+3, m=(sx+ex)/2;
+      d=`M${sx},${y+nh/2} C${m},${y+nh/2} ${m},${v+nh/2} ${ex},${v+nh/2}`;
     }
-    stage.style.cssText=`width:${width*scale}px;height:${height*scale}px;`;
-    const links=ids.map(id=>{const [x,y]=pos.get(id);return `<a href="#ticket/${encodeURIComponent(id)}" data-node="${esc(id)}" style="left:${x}px;top:${y}px;width:${cw}px;height:${ch}px" title="${esc(nodeLabel(id))}"><span>${esc(nodeLabel(id))}</span></a>`;}).join("");
-    stage.innerHTML=`<div class="graph-plane" style="transform:scale(${scale});width:${width}px;height:${height}px"><svg aria-hidden="true" width="${width}" height="${height}"><defs><marker id="dependency-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker></defs>${(optional?related:[]).map(e=>path(e,true)).join("")}${edges.map(e=>path(e,false)).join("")}</svg>${links}</div>`;
-    stage.querySelectorAll("[data-node]").forEach(el => {el.onfocus=()=>focus(el.dataset.node); el.onpointerenter=e=>{if(e.pointerType==="mouse")focus(el.dataset.node)};});
-    section.querySelector(".graph-zoom").textContent=Math.round(scale*100)+"%";
-    focus(focused);
-    return width;
+    return `<path data-a="${esc(a)}" data-b="${esc(b)}" class="${isRelated?"optional":""}" d="${d}" ${isRelated?"":'marker-end="url(#dependency-arrow)"'} />`;
   }
-  section.querySelector("[data-zoom='in']").onclick=()=>{scale=Math.min(1.5,scale+.15);draw()};
-  section.querySelector("[data-zoom='out']").onclick=()=>{scale=Math.max(.35,scale-.15);draw()};
-  section.querySelector("[data-zoom='fit']").onclick=()=>{scale=1;const w=draw();scale=Math.max(.4,Math.min(1,(frame.clientWidth-4)/w));draw();frame.scrollTo(0,0)};
-  section.querySelector("[data-zoom='reset']").onclick=()=>{scale=1;focused="";draw();frame.scrollTo(0,0)};
-  section.querySelector(".graph-related").onchange=e=>{optional=e.target.checked;draw()};
-  const find = section.querySelector(".graph-search");
-  const results = section.querySelector(".graph-results");
+  stage.innerHTML = `<div class="graph-plane" style="width:${width}px;height:${height}px">${groupHtml.join("")}
+    <svg aria-hidden="true" width="${width}" height="${height}"><defs><marker id="dependency-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker></defs>${related.map(e=>path(e,true)).join("")}${edges.map(e=>path(e,false)).join("")}</svg>
+    ${nodes.map(id=>{const [x,y]=positions.get(id), state=exam(id);
+      const badge=state==="current"?"Экзамен":state==="reference"?"Архив билетов":"";
+      return `<a href="#ticket/${encodeURIComponent(id)}" data-node="${esc(id)}" ${state?`data-exam="${esc(state)}"`:""} style="left:${x}px;top:${y}px;width:${nw}px;height:${nh}px" title="${esc(label(id))}">${badge?`<small>◆ ${badge}</small>`:""}<span>${esc(label(id))}</span></a>`;
+    }).join("")}</div>`;
+  const plane=stage.firstElementChild, topicInput=$(".graph-topic");
+  topicInput.innerHTML='<option value="">Вся карта</option>'+groups.map(g=>`<option value="${esc(g.id)}">${esc(g.label)}</option>`).join("");
+  const nodesById=new Map([...plane.querySelectorAll("[data-node]")].map(el=>[el.dataset.node,el]));
+  const saved=graphViewState.get(subject.id);
+  let tx=0,ty=0,scale=1,selected="",moved=false,down=false,suppress=0;
+  let low=.1;
+  const refresh=()=>{
+    plane.style.transform=`translate(${tx}px,${ty}px) scale(${scale})`;
+    $(".graph-zoom").textContent=Math.round(scale*100)+"%";
+    graphViewState.set(subject.id,{tx,ty,scale,selected,topic:topicInput.value});
+  };
+  function fit(b={x:0,y:0,w:width,h:height}) {
+    const rect=frame.getBoundingClientRect();
+    const s=Math.min((rect.width-28)/b.w,(rect.height-28)/b.h,1);
+    low=Math.max(.035,Math.min(.15,s*.8));scale=Math.max(low,s);
+    tx=(rect.width-b.w*scale)/2-b.x*scale;ty=(rect.height-b.h*scale)/2-b.y*scale;
+    refresh();
+  }
+  function zoom(next,x=frame.clientWidth/2,y=frame.clientHeight/2) {
+    const s=Math.min(2.4,Math.max(low,next));
+    const k=s/scale; tx=x-(x-tx)*k;ty=y-(y-ty)*k;scale=s;refresh();
+  }
+  function select(id, center=false) {
+    if(id&&!nodesById.has(id))return;
+    selected=id;
+    const neighbors=new Set([id,...[...edges,...related].filter(e=>e.slice(0,2).includes(id)).flatMap(e=>e.slice(0,2))]);
+    for(const [node,el] of nodesById) {
+      el.classList.toggle("selected",node===id);
+      el.classList.toggle("dim",!!id&&!neighbors.has(node));
+    }
+    stage.querySelectorAll("path[data-a]").forEach(el=>el.classList.toggle("dim",!!id&&id!==el.dataset.a&&id!==el.dataset.b));
+    const notes=edges.filter(e=>e.slice(0,2).includes(id)).map(([a,b,why])=>`<li><b>${esc(label(a))} → ${esc(label(b))}</b> ${esc(why)}</li>`);
+    show.innerHTML=id?`<b>${esc(label(id))}</b> ${atlasLink(id,"Открыть материал")}${notes.length?"<ul>"+notes.join("")+"</ul>":""}`:"Для перемещения тяни карту. Нажми на узел, чтобы открыть его материал.";
+    if(center&&id){const [x,y]=positions.get(id);scale=Math.max(.78,scale);tx=frame.clientWidth/2-(x+nw/2)*scale;ty=frame.clientHeight/2-(y+nh/2)*scale;}
+    refresh();
+  }
+  for(const [id,el] of nodesById) {
+    el.onfocus=()=>select(id,el.matches(":focus-visible"));
+    el.addEventListener("click",e=>{if(Date.now()<suppress){e.preventDefault();e.stopPropagation();}else select(id);});
+  }
+  frame.addEventListener("click",e=>{if(Date.now()<suppress){e.preventDefault();e.stopPropagation();}},true);
+  const pointers=new Map();
+  const metrics=()=>{const p=[...pointers.values()];return p.length===2?[(p[0][0]+p[1][0])/2,(p[0][1]+p[1][1])/2,Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1])]:p[0];};
+  const local=e=>{const r=frame.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
+  frame.onpointerdown=e=>{
+    if((e.pointerType==="mouse"&&e.button!==0)||pointers.size>=2)return;
+    if(!pointers.size){moved=false;down=true;suppress=0;}
+    pointers.set(e.pointerId,local(e));
+    if(pointers.size===2)moved=true;
+    if(!e.target.closest?.("[data-node]"))frame.setPointerCapture(e.pointerId);
+  };
+  frame.onpointermove=e=>{
+    if(!down||!pointers.has(e.pointerId))return;
+    const before=metrics(),point=local(e),origin=pointers.get(e.pointerId);
+    if(!moved&&Math.hypot(point[0]-origin[0],point[1]-origin[1])<5)return;
+    moved=true;frame.classList.add("dragging");
+    if(!frame.hasPointerCapture(e.pointerId))frame.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId,point);const after=metrics();
+    tx+=after[0]-before[0];ty+=after[1]-before[1];
+    if(after[2]&&before[2])zoom(scale*after[2]/before[2],after[0],after[1]);else refresh();
+  };
+  const end=e=>{if(!pointers.delete(e.pointerId))return;if(moved)suppress=Date.now()+250;if(!pointers.size){down=false;frame.classList.remove("dragging");}};
+  frame.onpointerup=end;frame.onpointercancel=end;frame.onlostpointercapture=e=>{if(e.target===frame)end(e)};
+  frame.addEventListener("wheel",e=>{e.preventDefault();const [x,y]=local(e);zoom(scale*Math.exp(-e.deltaY*.0017),x,y);},{passive:false});
+  frame.onkeydown=e=>{
+    if(e.target!==frame)return;
+    const offset={ArrowLeft:[36,0],ArrowRight:[-36,0],ArrowUp:[0,36],ArrowDown:[0,-36]}[e.key];
+    if(offset){e.preventDefault();tx+=offset[0];ty+=offset[1];refresh();}
+    else if(e.key==="+"||e.key==="="||e.key==="-"){e.preventDefault();zoom(scale*(e.key==="-"?.8:1.25));}
+    else if(e.key==="Home"){e.preventDefault();topicInput.value="";fit();}
+  };
+  $("[data-zoom='in']").onclick=()=>zoom(scale*1.25);
+  $("[data-zoom='out']").onclick=()=>zoom(scale*.8);
+  $("[data-zoom='fit']").onclick=()=>{topicInput.value="";fit()};
+  $("[data-zoom='reset']").onclick=()=>{topicInput.value="";selected="";fit();select("")};
+  topicInput.onchange=()=>fit(bounds.get(topicInput.value));
+  $(".graph-related").onchange=e=>frame.classList.toggle("show-related",e.target.checked);
+  for(const button of section.querySelectorAll("[data-fullscreen]")) button.onclick=()=>{
+    const full=section.classList.toggle("graph-fullscreen");
+    document.body.classList.toggle("map-expanded",full);
+    for(const b of section.querySelectorAll("[data-fullscreen]"))b.setAttribute("aria-expanded",String(full));
+    requestAnimationFrame(()=>fit(bounds.get(topicInput.value)));
+  };
+  const find=$(".graph-search"), results=$(".graph-results");
   const norm=s=>s.toLocaleLowerCase("ru").replace(/ё/g,"е");
-  find.oninput=()=>{const q=norm(find.value.trim());const found=q?ids.filter(id=>norm(nodeLabel(id)).includes(q)):[]; results.innerHTML=q?(found.length?found.slice(0,8).map(id=>`<button type="button" data-find="${esc(id)}">${esc(nodeLabel(id))}</button>`).join(""):"<small>Нет совпадений в этой теме.</small>"):"";};
-  results.onclick=e=>{const id=e.target.closest("[data-find]")?.dataset.find;if(id) {results.replaceChildren();focus(id,true)}};
-  find.onkeydown=e=>{if(e.key==="Enter") results.querySelector("button")?.click(); if(e.key==="Escape") {find.value="";results.replaceChildren();}};
-  const observer = new ResizeObserver(()=>{if(!frame.isConnected){observer.disconnect();return} if(frame.clientWidth!==laidWidth){laidWidth=frame.clientWidth;draw()}});
-  observer.observe(frame);
-  draw();
+  find.oninput=()=>{const q=norm(find.value.trim()), found=q?nodes.filter(id=>norm(label(id)).includes(q)):[];results.innerHTML=q?(found.length?found.slice(0,8).map(id=>`<button type="button" data-find="${esc(id)}">${esc(label(id))}</button>`).join(""):"<small>Нет совпадений.</small>"):""};
+  results.onclick=e=>{const id=e.target.closest("[data-find]")?.dataset.find;if(id){results.replaceChildren();select(id,true);nodesById.get(id)?.focus({preventScroll:true});}};
+  find.onkeydown=e=>{if(e.key==="Enter")results.querySelector("button")?.click();if(e.key==="Escape"){find.value="";results.replaceChildren();}};
+  if(saved&&!initialTopic){({tx,ty,scale}=saved);topicInput.value=saved.topic||"";select(saved.selected||"");}
+  else {topicInput.value=bounds.has(initialTopic)?initialTopic:"";fit(bounds.get(topicInput.value));}
 }
