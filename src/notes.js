@@ -189,6 +189,16 @@ function imagePath(target, sourceDoc) {
         p.split("/").map(encodeURIComponent).join("/")
     : null;
 }
+// Missing documents can be intentional: the preview contains only a subset
+// of the published course. Never emit a URL, title or tooltip for withheld
+// material. Keep the surrounding guide readable and its source unchanged.
+function unavailablePreview(kind) {
+  return (
+    '<span class="preview-unavailable preview-unavailable-' +
+    kind +
+    '">Материал недоступен в тестовой версии</span>'
+  );
+}
 function render(raw, depth, wikiSlots, sourceDoc) {
   depth = depth || 0;
   wikiSlots = wikiSlots || [];
@@ -213,6 +223,12 @@ function render(raw, depth, wikiSlots, sourceDoc) {
     var k = "@@SITEBLOCK" + slots.length + "@@";
     slots.push(h);
     return "\n\n" + k + "\n\n";
+  }
+  var inlineSlots = [];
+  function unavailableLink() {
+    var key = "SITEUNAVAILABLE" + inlineSlots.length + "END";
+    inlineSlots.push(unavailablePreview("link"));
+    return key;
   }
   // A few source callouts end inside a display equation. Keep the closing
   // delimiter in the callout; otherwise the next block swallows images and links.
@@ -371,19 +387,9 @@ function render(raw, depth, wikiSlots, sourceDoc) {
       );
     }
     var d = findDoc(target, sourceDoc);
-    if (!d)
-      return put(
-        '<span class="embed-missing">Материал не опубликован или отсутствует</span>',
-      );
+    if (!d) return put(unavailablePreview("embed"));
     var selected = section(d, a[1]);
-    if (selected === null)
-      return put(
-        '<span class="embed-missing">Не найден раздел «' +
-          esc(a[1]) +
-          "» в " +
-          esc(d.title) +
-          "</span>",
-      );
+    if (selected === null) return put(unavailablePreview("embed"));
     var embedded = render(selected, depth + 1, wikiSlots, d);
     return put(
       depth > 0
@@ -398,7 +404,9 @@ function render(raw, depth, wikiSlots, sourceDoc) {
   raw = raw.replace(/\[\[([\s\S]*?)\]\]/g, function (_, spec) {
     var a = spec.split("|"),
       d = findDoc(a[0], sourceDoc);
-    if (d)
+    if (d) {
+      var heading = a[0].replace(/%7C/gi, "|").split("#")[1];
+      if (heading && section(d, heading) === null) return unavailableLink();
       return d.hidden && (a[1] || "").trim().charAt(0) === "←"
         ? ""
         : "[" +
@@ -406,6 +414,7 @@ function render(raw, depth, wikiSlots, sourceDoc) {
             "](#doc/" +
             encodeURIComponent(d.path) +
             ")";
+    }
     var ext = findGlobalDoc(a[0]);
     return ext
       ? ext.hidden && (a[1] || "").trim().charAt(0) === "←"
@@ -418,7 +427,7 @@ function render(raw, depth, wikiSlots, sourceDoc) {
           "/#doc/" +
           encodeURIComponent(ext.path) +
           ")"
-      : esc(a[1] || a[0].split("#")[0].split("/").pop());
+      : unavailableLink();
   });
   raw = raw.replace(
     /!\[([^\]]*)\]\(([^)\s]+)(?:\s+[^)]*)?\)/g,
@@ -438,6 +447,9 @@ function render(raw, depth, wikiSlots, sourceDoc) {
       .replace(k, function () {
         return h;
       });
+  });
+  raw = raw.replace(/SITEUNAVAILABLE(\d+)END/g, function (match, i) {
+    return inlineSlots[Number(i)] || match;
   });
   texSlots.forEach(function (m, i) {
     raw = raw.replace("SITETEX" + i + "END", function () {
