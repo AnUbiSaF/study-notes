@@ -100,6 +100,11 @@ function graphCanvas(initialTopic) {
   const plane=stage.firstElementChild, topicInput=$(".graph-topic");
   const find=$(".graph-search"), results=$(".graph-results"), relatedInput=$(".graph-related");
   const graphList=section.querySelector(".graph-list");
+  const relatedList=graphList.querySelector(".graph-list-related");
+  const syncRelated=()=>{
+    frame.classList.toggle("show-related",relatedInput.checked);
+    if(relatedList)relatedList.hidden=!relatedInput.checked;
+  };
   const listLinks=[...graphList.querySelectorAll(".edge-row a[href]")];
   const searchAction=document.createElement("div");
   searchAction.className="graph-search-action";
@@ -244,7 +249,7 @@ function graphCanvas(initialTopic) {
   };
   topicInput.onchange=()=>fit(bounds.get(topicInput.value));
   relatedInput.onchange=()=>{
-    frame.classList.toggle("show-related",relatedInput.checked);
+    syncRelated();
     saveView();
   };
   const openButton=section.querySelector(".graph-header [data-fullscreen]");
@@ -344,7 +349,7 @@ function graphCanvas(initialTopic) {
     topicInput.value=saved.topic||"";
     relatedInput.checked=!!saved.showRelated;
     graphList.open=!!saved.listOpen;
-    frame.classList.toggle("show-related",relatedInput.checked);
+    syncRelated();
     find.value=saved.query||"";
     if(saved.resultsOpen)renderFind();
     else if(find.value&&saved.searchChoice===saved.selected&&nodesById.has(saved.searchChoice))
@@ -353,7 +358,7 @@ function graphCanvas(initialTopic) {
     const marker=history.state?.atlasKeyboardReturn;
     const returnNode=marker?.subject===subject.id&&marker.id===selected?nodesById.get(marker.id):null;
     const returnLink=graphList.open&&marker?.subject===subject.id?listLinks[marker.listIndex]:null;
-    if(returnLink&&returnLink.getAttribute("href")===marker.href){
+    if(returnLink&&!returnLink.closest("[hidden]")&&returnLink.getAttribute("href")===marker.href){
       returnLink.focus({preventScroll:true});
       returnLink.scrollIntoView({block:"center"});
     }else if(returnNode&&returnNode.tabIndex>=0){
