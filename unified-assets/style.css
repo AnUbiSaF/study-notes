@@ -2186,3 +2186,29 @@ html[data-theme="light"] .graph-summary em{color:#7a4c02}
   .mobile-outline .reader-outline-items { max-height: 45svh; overflow-y: auto; overflow-wrap: anywhere; }
   .mobile-outline .reader-outline-filter input { font-size: 16px; }
 }
+
+/* Reader shortcut on narrow screens, only once the inline outline scrolls away. */
+.reader-outline-jump { display: none; }
+@media (max-width: 890px) {
+  .mobile-outline { scroll-margin-block-start: calc(var(--head) + 10px); }
+  .reader-outline-jump:not([hidden]) {
+    position: fixed;
+    inset-inline-end: max(12px, env(safe-area-inset-right));
+    inset-block-end: max(var(--outline-jump-bottom, 12px), env(safe-area-inset-bottom));
+    z-index: 4;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--stroke);
+    border-radius: 999px;
+    color: var(--accent);
+    background: var(--panel);
+    font-size: 13px;
+  }
+}
+
+.section-filter { display: grid; gap: .35rem; max-width: 24rem; margin: 1rem 0 .4rem; color: var(--muted); font-size: 13px; }
+.section-filter input { min-width: 0; width: 100%; padding: 10px 12px; min-height: 44px; border: 1px solid var(--stroke); border-radius: 8px; background: var(--panel); color: var(--text); font: inherit; font-size: 16px; }
+.section-filter-count { color: var(--muted); font-size: 13px; margin: 0 0 .5rem; }
+.section-filter-count:empty, .section-filter-rows [hidden] { display: none; }

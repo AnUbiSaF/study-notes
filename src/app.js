@@ -552,7 +552,28 @@ function categoryPage(c, prefix = "") {
        `<a class="doc-row" href="#archive/${encodeURIComponent(folder)}">${icon("stack", 20)}<b>${esc(folder.split("/").at(-2))}</b>${icon("chev", 16)}</a>`,
    )
    .join("")}
- ${docRows(files)}</section>`;
+ ${files.length >= 6 ? '<label class="section-filter"><span>Найти в этом разделе</span><input type="search" autocomplete="off" placeholder="Название или номер"></label><p class="section-filter-count" role="status"></p>' : ''}
+ <div class="section-filter-rows">${docRows(files)}</div></section>`;
+  const filter = $(".section-filter input");
+  if (filter) {
+    const rows = $$(".section-filter-rows > .doc-row");
+    const count = $(".section-filter-count");
+    filter.oninput = () => {
+      const terms = normalize(filter.value).replace(/№/g, " ").trim().split(/\s+/).filter(Boolean);
+      let shown = 0;
+      rows.forEach((row, i) => {
+        const name = normalize(files[i].title);
+        const displayed = row.querySelector(".index").textContent.trim();
+        const indices = displayed.split(/[–-]/).map(Number);
+        const matches = terms.every((term) =>
+          /^\d+$/.test(term) ? indices.includes(Number(term)) : name.includes(term),
+        );
+        row.hidden = !matches;
+        if (matches) shown++;
+      });
+      count.textContent = !terms.length ? "" : shown ? "Найдено: " + shown + " из " + rows.length : "Ничего не найдено";
+    };
+  }
   wireSave(null, c);
   $(".sections [aria-current]")?.scrollIntoView({
     block: "nearest",
@@ -726,9 +747,33 @@ function displayDoc(path, targetId = "") {
         heading.focus({ preventScroll: true });
       });
     }
+    const outlineJump = document.createElement("button");
+    outlineJump.type = "button";
+    outlineJump.hidden = true;
+    outlineJump.className = "reader-outline-jump";
+    outlineJump.textContent = "К оглавлению ↑";
+    outlineJump.onclick = () => {
+      mobile.open = true;
+      const summary = mobile.querySelector("summary");
+      summary.focus({ preventScroll: true });
+      mobile.scrollIntoView({ block: "start" });
+    };
+    $(".article").append(outlineJump);
     const track = () => {
       const idx = Math.max(0, headings.findLastIndex((h) => h.getBoundingClientRect().top <= 112));
       nav.querySelectorAll("button[data-index]").forEach((b, i) => b.classList.toggle("reading", i === idx));
+      outlineJump.hidden = mobile.getBoundingClientRect().bottom >= 0;
+      if (!outlineJump.hidden && outlineJump.offsetWidth) {
+        const jumpBox = outlineJump.getBoundingClientRect();
+        let bottom = 12;
+        const controls = $$(".end-next,.footer a,.footer button").map((el) => el.getBoundingClientRect()).sort((a,b) => b.bottom - a.bottom);
+        for (const rect of controls) {
+          if (rect.left < jumpBox.right && rect.right > jumpBox.left &&
+              rect.top < innerHeight - bottom && rect.bottom > innerHeight - bottom - jumpBox.height)
+            bottom = innerHeight - rect.top + 10;
+        }
+        outlineJump.style.setProperty("--outline-jump-bottom", bottom + "px");
+      }
     };
     track();
     window.onscroll = track;
