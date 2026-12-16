@@ -2281,3 +2281,47 @@ html[data-theme="light"] .atlas-world .overview .graph-plane a[data-exam] {
   background:#936324;
   border-color:#79511e;
 }
+
+/* Large text may move the fullscreen trigger onto its own row. */
+.atlas-world .graph-header {flex-wrap:wrap}
+.atlas-world .graph-header > div {flex:1 1 9rem;min-inline-size:0}
+.atlas-world .graph-header h1 {overflow-wrap:anywhere}
+.atlas-world .graph-header .graph-expand {max-inline-size:100%;overflow-wrap:anywhere;white-space:normal}
+
+@media (max-height: 500px) {
+  .atlas-world.graph-fullscreen {margin:0}
+  .atlas-world.graph-fullscreen .graph-controls {
+    display:flex;
+    flex:0 0 auto;
+    flex-wrap:wrap;
+    align-items:flex-end;
+    gap:.3rem .55rem;
+    margin:.05rem 0 .4rem;
+  }
+  .atlas-world.graph-fullscreen .graph-close {
+    order:-2;
+    position:sticky;
+    inset-block-start:0;
+    z-index:3;
+    max-inline-size:100%;
+    overflow-wrap:anywhere;
+    white-space:normal;
+    background:var(--bg);
+  }
+  .atlas-world.graph-fullscreen .graph-zoom-control {
+    order:-1;
+    max-inline-size:100%;
+  }
+  .atlas-world.graph-fullscreen .graph-find,
+  .atlas-world.graph-fullscreen .graph-topic-label {flex:1 1 10rem;min-inline-size:0}
+  .atlas-world.graph-fullscreen .graph-find input,
+  .atlas-world.graph-fullscreen .graph-topic {inline-size:100%;min-inline-size:0}
+  .atlas-world.graph-fullscreen .graph-results:empty {display:none}
+  .atlas-world.graph-fullscreen .graph-results:not(:empty) {
+    flex:0 0 100%;
+    min-inline-size:0;
+    max-block-size:min(3.75rem,25dvh);
+    overflow:auto;
+  }
+  .atlas-world.graph-fullscreen .graph-results button {max-inline-size:100%;overflow-wrap:anywhere}
+}
