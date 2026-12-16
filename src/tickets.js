@@ -170,13 +170,14 @@ function withSupport(atlas, course) {
   return atlas;
 }
 function atlasFor(course) {
-  const extra = extraTicketMaps[course?.id];
+  const extra = course?.id==="matan" && typeof fullMathGraph!=="undefined" ? fullMathGraph : extraTicketMaps[course?.id];
   if (extra) {
     const index = new Map(), lookup = new Map();
     for (const [id, node] of Object.entries(extra.nodes)) {
       const doc = map.get(node.path);
       if (!doc || (node.heading && !doc.content.includes(node.heading))) continue;
-      index.set(id, {doc, title: node.title, heading: node.heading});
+      const brief = node.briefPath && map.get(node.briefPath);
+      index.set(id, {...node,doc,brief:brief?.content.includes(node.briefHeading)?brief:null});
       lookup.set(doc.path + "#" + (node.heading || ""), id);
     }
     const valid = ([a,b]) => index.has(a) && index.has(b);
@@ -254,8 +255,9 @@ function showAtlas(topicId) {
   typesetMath($(".graph-list"));
 }
 function relationPanel(id, doc) {
-  const brief = atlas.files?.brief ? atlas.folder + atlas.files.brief : "";
-  const alternate = atlas.lookup.has(brief + "#" + atlas.index.get(id).title)
+  const node=atlas.index.get(id);
+  const brief = node.brief?.path || (atlas.files?.brief ? atlas.folder + atlas.files.brief : "");
+  const alternate = node.brief || atlas.lookup.has(brief + "#" + node.title)
     ? `<a class="see-map" href="#ticket/${id}${brief === doc.path ? "" : "/brief"}">${brief === doc.path ? "Полное доказательство" : "Краткое доказательство"}</a>`
     : "";
   const groups = [
@@ -272,7 +274,7 @@ function relationPanel(id, doc) {
     .filter(([, links]) => links.length)
     .map(
       ([label, links]) =>
-        `<div><b>${label}${label === "Связанные билеты" ? "<small>По теме, не обязательны</small>" : ""}</b><span>${links.map(atlasLink).join("")}</span></div>`,
+        `<div><b>${label}${label === "Связанные билеты" ? "<small>По теме, не обязательны</small>" : ""}</b><span>${links.map(id=>atlasLink(id)).join("")}</span></div>`,
     )
     .join(
       "",
@@ -281,13 +283,13 @@ function relationPanel(id, doc) {
 function attachRelations(doc, targetId) {
   if (!atlas) return null;
   if (!atlas.folder || !doc.path.startsWith(atlas.folder)) {
-    const all = [...atlas.index.entries()].filter(([,n])=>n.doc.path===doc.path);
+    const all = [...atlas.index.entries()].filter(([,n])=>n.doc.path===doc.path || n.brief?.path===doc.path);
     if (!all.length) return null;
     const headings = [...document.querySelectorAll(".prose h2,.prose h3,.prose h4,.prose summary")];
     const textOf = h => h.textContent.trim().replace(/\s+/g," ");
     let target = null;
     for (const [id,n] of all) {
-      const expected = n.heading?.trim().replace(/\s+/g," ");
+      const expected = (n.brief?.path===doc.path?n.briefHeading:n.heading)?.trim().replace(/\s+/g," ");
       const el = expected && (headings.find(h=>textOf(h)===expected) || headings.find(h=>textOf(h).includes(expected)));
       if (el) {
         el.insertAdjacentHTML("afterend",relationPanel(id,doc));
