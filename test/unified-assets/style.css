@@ -2325,3 +2325,27 @@ html[data-theme="light"] .atlas-world .overview .graph-plane a[data-exam] {
   }
   .atlas-world.graph-fullscreen .graph-results button {max-inline-size:100%;overflow-wrap:anywhere}
 }
+
+.atlas-world .graph-search-action {display:none}
+@media (max-width:650px), (max-width:900px) and (hover:none) and (pointer:coarse) {
+  .atlas-world .graph-search-action:not(:empty) {
+    display:flex;
+    grid-column:1/-1;
+    grid-row:2;
+    flex:0 0 100%;
+    min-inline-size:0;
+  }
+  .atlas-world .graph-search-action a {
+    display:inline-flex;
+    align-items:center;
+    min-block-size:44px;
+    max-inline-size:100%;
+    padding:.3em .65em;
+    border:1px solid currentColor;
+    border-radius:.5rem;
+    color:var(--accent);
+    white-space:normal;
+    overflow-wrap:anywhere;
+  }
+  .atlas-world .graph-search-action a:focus-visible {outline:2px solid currentColor;outline-offset:2px}
+}

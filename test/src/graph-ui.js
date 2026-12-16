@@ -85,6 +85,21 @@ function graphCanvas(initialTopic) {
     }).join("")}</div>`;
   const plane=stage.firstElementChild, topicInput=$(".graph-topic");
   const find=$(".graph-search"), results=$(".graph-results"), relatedInput=$(".graph-related");
+  const searchAction=document.createElement("div");
+  searchAction.className="graph-search-action";
+  searchAction.setAttribute("aria-live","polite");
+  results.after(searchAction);
+  let searchChoice="";
+  function setSearchChoice(id) {
+    if(searchChoice===id)return;
+    searchChoice=id;
+    const caption=id&&exam(id)?"Открыть выбранный билет":"Открыть материал";
+    searchAction.innerHTML=id?atlasLink(id,caption):"";
+    searchAction.querySelector("a")?.setAttribute("aria-label",caption+": "+label(id));
+  }
+  searchAction.onclick=e=>{
+    if(searchChoice&&e.target.closest("a"))rememberKeyboardReturn(e,searchChoice);
+  };
   topicInput.innerHTML='<option value="">Вся карта</option>'+groups.map(g=>`<option value="${esc(g.id)}">${esc(g.label)}</option>`).join("");
   const nodesById=new Map([...plane.querySelectorAll("[data-node]")].map(el=>[el.dataset.node,el]));
   const saved=graphViewState.get(subject.id);
@@ -92,7 +107,7 @@ function graphCanvas(initialTopic) {
   let low=.1, restoringFocus=false;
   const saveView=()=>graphViewState.set(subject.id,{
     tx,ty,scale,selected,topic:topicInput.value,
-    showRelated:relatedInput.checked,query:find.value,resultsOpen:results.hasChildNodes()
+    showRelated:relatedInput.checked,query:find.value,resultsOpen:results.hasChildNodes(),searchChoice
   });
   const refresh=()=>{
     plane.style.transform=`translate(${tx}px,${ty}px) scale(${scale})`;
@@ -122,6 +137,7 @@ function graphCanvas(initialTopic) {
   }
   function select(id, center=false) {
     if(id&&!nodesById.has(id))return;
+    if(searchChoice&&searchChoice!==id)setSearchChoice("");
     selected=id;
     const neighbors=new Set([id,...[...edges,...related].filter(e=>e.slice(0,2).includes(id)).flatMap(e=>e.slice(0,2))]);
     for(const [node,el] of nodesById) {
@@ -134,21 +150,24 @@ function graphCanvas(initialTopic) {
     if(center&&id){const [x,y]=positions.get(id);scale=Math.max(.78,scale);tx=frame.clientWidth/2-(x+nw/2)*scale;ty=frame.clientHeight/2-(y+positions.get(id)[2]/2)*scale;}
     refresh();
   }
+  function rememberKeyboardReturn(e,id) {
+    // A fresh hash entry has no marker. Only the map entry that a keyboard
+    // user left for a ticket restores node focus during history traversal.
+    if(e.button===0&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey){
+      const keyboard=e.isTrusted&&e.detail===0;
+      if(keyboard||history.state?.atlasKeyboardReturn){
+        try {
+          history.replaceState({...history.state,atlasKeyboardReturn:keyboard?{subject:subject.id,id}:null},"");
+        } catch {}
+      }
+    }
+  }
   for(const [id,el] of nodesById) {
     el.onfocus=()=>{if(!restoringFocus)select(id,el.matches(":focus-visible"));};
     el.addEventListener("click",e=>{
       if(Date.now()<suppress){e.preventDefault();e.stopPropagation();return;}
       select(id);
-      // A fresh hash entry has no marker. Only the map entry that a keyboard
-      // user left for a ticket restores node focus during history traversal.
-      if(e.button===0&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey){
-        const keyboard=e.isTrusted&&e.detail===0;
-        if(keyboard||history.state?.atlasKeyboardReturn){
-          try {
-            history.replaceState({...history.state,atlasKeyboardReturn:keyboard?{subject:subject.id,id}:null},"");
-          } catch {}
-        }
-      }
+      rememberKeyboardReturn(e,id);
     });
   }
   for(const el of stage.querySelectorAll("[data-cluster]"))el.onclick=()=>{
@@ -196,7 +215,9 @@ function graphCanvas(initialTopic) {
   $("[data-zoom='in']").onclick=()=>zoom(scale*1.25);
   $("[data-zoom='out']").onclick=()=>zoom(scale*.8);
   $("[data-zoom='fit']").onclick=()=>{topicInput.value="";fit()};
-  $("[data-zoom='reset']").onclick=()=>{topicInput.value="";selected="";fit();select("")};
+  $("[data-zoom='reset']").onclick=()=>{
+    topicInput.value="";find.value="";results.replaceChildren();setSearchChoice("");selected="";fit();select("");
+  };
   topicInput.onchange=()=>fit(bounds.get(topicInput.value));
   relatedInput.onchange=()=>{
     frame.classList.toggle("show-related",relatedInput.checked);
@@ -272,9 +293,25 @@ function graphCanvas(initialTopic) {
       ? found.slice(0, 8).map(id => `<button type="button" data-find="${esc(id)}">${esc(positionLabel(id))}</button>`).join("")
       : "<small>Нет совпадений.</small>") : "";
   }
-  find.oninput=()=>{renderFind();saveView();};
-  results.onclick=e=>{const id=e.target.closest("[data-find]")?.dataset.find;if(id){results.replaceChildren();select(id,true);nodesById.get(id)?.focus({preventScroll:true});}};
-  find.onkeydown=e=>{if(e.key==="Enter")results.querySelector("button")?.click();if(e.key==="Escape"){find.value="";results.replaceChildren();saveView();}};
+  find.oninput=()=>{setSearchChoice("");renderFind();saveView();};
+  function chooseFind(id, keyboard=false) {
+    if(!id)return;
+    results.replaceChildren();
+    setSearchChoice(id);
+    select(id,true);
+    const action=searchAction.querySelector("a");
+    if(keyboard&&action?.getClientRects().length)action.focus();
+    else nodesById.get(id)?.focus({preventScroll:true});
+  }
+  results.onclick=e=>chooseFind(e.target.closest("[data-find]")?.dataset.find,e.isTrusted&&e.detail===0);
+  find.onkeydown=e=>{
+    if(e.isComposing)return;
+    if(e.key==="Enter"&&results.querySelector("[data-find]")){
+      e.preventDefault();
+      chooseFind(results.querySelector("[data-find]").dataset.find,true);
+    }
+    if(e.key==="Escape"){find.value="";results.replaceChildren();setSearchChoice("");saveView();}
+  };
   if(saved&&!initialTopic){
     ({tx,ty,scale}=saved);
     topicInput.value=saved.topic||"";
@@ -282,6 +319,8 @@ function graphCanvas(initialTopic) {
     frame.classList.toggle("show-related",relatedInput.checked);
     find.value=saved.query||"";
     if(saved.resultsOpen)renderFind();
+    else if(find.value&&saved.searchChoice===saved.selected&&nodesById.has(saved.searchChoice))
+      setSearchChoice(saved.searchChoice);
     select(saved.selected||"");
     const marker=history.state?.atlasKeyboardReturn;
     const returnNode=marker?.subject===subject.id&&marker.id===selected?nodesById.get(marker.id):null;
