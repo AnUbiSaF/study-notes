@@ -966,6 +966,17 @@ function typesetMath(node, done) {
   var tries = 0;
   function run() {
     if (window.MathJax && window.MathJax.typesetPromise) {
+      // MathJax 3 respects mathjax_ignore while walking the DOM. Keep
+      // summaries visible; scan collapsed bodies only when they are opened.
+      const scopes = node.querySelectorAll("details.callout > .callout-body,.exam-repeat-list");
+      for (const scope of scopes) {
+        const hidden = scope.classList.contains("exam-repeat-list")
+          ? scope.hidden
+          : !scope.parentElement.open;
+        scope.classList.toggle("mathjax_ignore", hidden);
+      }
+      if (node.classList.contains("exam-repeat-list"))
+        node.classList.toggle("mathjax_ignore", node.hidden);
       window.MathJax.typesetPromise([node])
         .then(function () {
           // Fit modestly wide formulas, but keep long derivations readable and scrollable.
