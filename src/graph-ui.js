@@ -99,6 +99,8 @@ function graphCanvas(initialTopic) {
     }).join("")}</div>`;
   const plane=stage.firstElementChild, topicInput=$(".graph-topic");
   const find=$(".graph-search"), results=$(".graph-results"), relatedInput=$(".graph-related");
+  const graphList=section.querySelector(".graph-list");
+  const listLinks=[...graphList.querySelectorAll(".edge-row a[href]")];
   const searchAction=document.createElement("div");
   searchAction.className="graph-search-action";
   searchAction.setAttribute("aria-live","polite");
@@ -112,7 +114,7 @@ function graphCanvas(initialTopic) {
     searchAction.querySelector("a")?.setAttribute("aria-label",caption+": "+label(id));
   }
   searchAction.onclick=e=>{
-    if(searchChoice&&e.target.closest("a"))rememberKeyboardReturn(e,searchChoice);
+    if(searchChoice&&e.target.closest("a"))rememberKeyboardReturn(e,{id:searchChoice});
   };
   topicInput.innerHTML='<option value="">Вся карта</option>'+groups.map(g=>`<option value="${esc(g.id)}">${esc(g.label)}</option>`).join("");
   const nodesById=new Map([...plane.querySelectorAll("[data-node]")].map(el=>[el.dataset.node,el]));
@@ -121,7 +123,7 @@ function graphCanvas(initialTopic) {
   let low=.1, restoringFocus=false;
   const saveView=()=>graphViewState.set(subject.id,{
     tx,ty,scale,selected,topic:topicInput.value,
-    showRelated:relatedInput.checked,query:find.value,resultsOpen:results.hasChildNodes(),searchChoice
+    showRelated:relatedInput.checked,query:find.value,resultsOpen:results.hasChildNodes(),searchChoice,listOpen:graphList.open
   });
   const refresh=()=>{
     plane.style.transform=`translate(${tx}px,${ty}px) scale(${scale})`;
@@ -164,14 +166,14 @@ function graphCanvas(initialTopic) {
     if(center&&id){const [x,y]=positions.get(id);scale=Math.max(.78,scale);tx=frame.clientWidth/2-(x+nw/2)*scale;ty=frame.clientHeight/2-(y+positions.get(id)[2]/2)*scale;}
     refresh();
   }
-  function rememberKeyboardReturn(e,id) {
+  function rememberKeyboardReturn(e,focusTarget) {
     // A fresh hash entry has no marker. Only the map entry that a keyboard
-    // user left for a ticket restores node focus during history traversal.
+    // user left for a ticket restores focus during history traversal.
     if(e.button===0&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey){
       const keyboard=e.isTrusted&&e.detail===0;
       if(keyboard||history.state?.atlasKeyboardReturn){
         try {
-          history.replaceState({...history.state,atlasKeyboardReturn:keyboard?{subject:subject.id,id}:null},"");
+          history.replaceState({...history.state,atlasKeyboardReturn:keyboard?{subject:subject.id,...focusTarget}:null},"");
         } catch {}
       }
     }
@@ -181,9 +183,17 @@ function graphCanvas(initialTopic) {
     el.addEventListener("click",e=>{
       if(Date.now()<suppress){e.preventDefault();e.stopPropagation();return;}
       select(id);
-      rememberKeyboardReturn(e,id);
+      rememberKeyboardReturn(e,{id});
     });
   }
+  graphList.addEventListener("toggle",()=>{if(section.isConnected)saveView();});
+  graphList.addEventListener("click",e=>{
+    const link=e.target.closest?.(".edge-row a[href]");
+    const listIndex=listLinks.indexOf(link);
+    if(listIndex===-1)return;
+    saveView();
+    rememberKeyboardReturn(e,{listIndex,href:link.getAttribute("href")});
+  });
   for(const el of stage.querySelectorAll("[data-cluster]"))el.onclick=()=>{
     topicInput.value=el.dataset.cluster;fit(bounds.get(el.dataset.cluster));frame.focus({preventScroll:true});
   };
@@ -333,6 +343,7 @@ function graphCanvas(initialTopic) {
     ({tx,ty,scale}=saved);
     topicInput.value=saved.topic||"";
     relatedInput.checked=!!saved.showRelated;
+    graphList.open=!!saved.listOpen;
     frame.classList.toggle("show-related",relatedInput.checked);
     find.value=saved.query||"";
     if(saved.resultsOpen)renderFind();
@@ -341,7 +352,11 @@ function graphCanvas(initialTopic) {
     select(saved.selected||"");
     const marker=history.state?.atlasKeyboardReturn;
     const returnNode=marker?.subject===subject.id&&marker.id===selected?nodesById.get(marker.id):null;
-    if(returnNode&&returnNode.tabIndex>=0){
+    const returnLink=graphList.open&&marker?.subject===subject.id?listLinks[marker.listIndex]:null;
+    if(returnLink&&returnLink.getAttribute("href")===marker.href){
+      returnLink.focus({preventScroll:true});
+      returnLink.scrollIntoView({block:"center"});
+    }else if(returnNode&&returnNode.tabIndex>=0){
       restoringFocus=true;
       returnNode.focus({preventScroll:true});
       restoringFocus=false;
