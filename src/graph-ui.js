@@ -199,6 +199,13 @@ function graphCanvas(initialTopic) {
   function setFullscreen(full) {
     section.classList.toggle("graph-fullscreen",full);
     document.body.classList.toggle("map-expanded",full);
+    if(full){
+      section.setAttribute("role","dialog");
+      section.setAttribute("aria-modal","true");
+      section.setAttribute("aria-label","Карта зависимостей");
+    }else{
+      for(const attr of ["role","aria-modal","aria-label"])section.removeAttribute(attr);
+    }
     for(const b of [openButton,closeButton])b.setAttribute("aria-expanded",String(full));
     syncViewport();
     (full?closeButton:openButton).focus({preventScroll:true});
@@ -206,8 +213,15 @@ function graphCanvas(initialTopic) {
   openButton.onclick=()=>setFullscreen(true);
   closeButton.onclick=()=>setFullscreen(false);
   section.addEventListener("keydown",e=>{
-    if(e.key==="Escape"&&section.classList.contains("graph-fullscreen")&&!e.isComposing){
+    if(!section.classList.contains("graph-fullscreen")||e.isComposing)return;
+    if(e.key==="Escape"){
       e.preventDefault();e.stopPropagation();setFullscreen(false);
+    }else if(e.key==="Tab"&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+      const focusable=[...section.querySelectorAll("a[href],button,input,select,[tabindex]")]
+        .filter(el=>el.tabIndex>=0&&!el.disabled&&el.getClientRects().length&&getComputedStyle(el).visibility==="visible");
+      const first=focusable.at(0),last=focusable.at(-1);
+      const next=e.shiftKey&&e.target===first?last:!e.shiftKey&&e.target===last?first:null;
+      if(next){e.preventDefault();next.focus({preventScroll:true});}
     }
   });
   const find=$(".graph-search"), results=$(".graph-results");

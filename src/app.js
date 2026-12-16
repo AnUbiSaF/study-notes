@@ -832,9 +832,15 @@ function navigate() {
   updateBar();
 }
 async function loadJSON(path) {
-  const r = await fetch(base + path, { cache: "no-cache" });
-  if (!r.ok) throw new Error(r.status + " " + path);
-  return r.json();
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 20000);
+  try {
+    const r = await fetch(base + path, { cache: "no-cache", signal: controller.signal });
+    if (!r.ok) throw new Error(r.status + " " + path);
+    return await r.json();
+  } finally {
+    clearTimeout(timeout);
+  }
 }
 async function boot() {
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";
