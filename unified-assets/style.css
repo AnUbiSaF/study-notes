@@ -2262,3 +2262,22 @@ html[data-theme="light"] .graph-summary em{color:#7a4c02}
   }
   .atlas-world.graph-fullscreen .graph-frame {flex:1 1 0;min-height:0}
 }
+
+/* Solid dependency directions and exam tiles need contrast on the light map. */
+html[data-theme="light"] .atlas-world .graph-plane svg path[data-a][marker-end] {
+  stroke:#526475;
+}
+html[data-theme="light"] .atlas-world .graph-plane svg marker path {
+  fill:#526475;
+}
+html[data-theme="light"] .atlas-world .overview .graph-plane svg path[data-a][marker-end]:not(.dim) {
+  stroke:#2f3e4e;
+  opacity:.97;
+}
+html[data-theme="light"] .atlas-world .overview .graph-plane svg marker path {
+  fill:#2f3e4e;
+}
+html[data-theme="light"] .atlas-world .overview .graph-plane a[data-exam] {
+  background:#936324;
+  border-color:#79511e;
+}
