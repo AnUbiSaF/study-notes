@@ -254,13 +254,24 @@ function showAtlas(topicId) {
   graphCanvas(topicId);
   typesetMath($(".graph-list"));
 }
-function relationPanel(id, doc) {
+function relationPanel(id, doc, cardBody) {
   const node=atlas.index.get(id);
   const brief = node.brief?.path || (atlas.files?.brief ? atlas.folder + atlas.files.brief : "");
-  const alternate = node.brief || atlas.lookup.has(brief + "#" + node.title)
-    ? `<a class="see-map" href="#ticket/${id}${brief === doc.path ? "" : "/brief"}">${brief === doc.path ? "Полное доказательство" : "Краткое доказательство"}</a>`
+  const isBrief = Boolean(brief && brief === doc.path);
+  const hasAlternate = Boolean(node.brief || atlas.lookup.has(brief + "#" + node.title));
+  const canonical = "#ticket/" + encodeURIComponent(id);
+  const alternate = hasAlternate
+    ? `<a class="see-map" href="${canonical}${isBrief ? "" : "/brief"}">${isBrief ? "К полной версии" : "К краткой версии"}</a>`
     : "";
-  const direct = "#ticket/" + encodeURIComponent(id) + (brief && brief === doc.path ? "/brief" : "");
+  const direct = canonical + (isBrief ? "/brief" : "");
+  const note = cardBody?.firstElementChild?.textContent.trim() || "";
+  const state = /^⏳\s*(?:Полная карточка|Краткая версия) пока не готова\./.test(note)
+    ? "Нет готового ответа"
+    : /^⚠/.test(note) && note.includes("пока отсутствуют") ? "Есть только часть ответа" : "";
+  const version = hasAlternate ? (isBrief ? "Краткая версия" : "Полная версия") : "";
+  const context = version || state
+    ? `<p class="ticket-version-info">${version}${version && state ? " · " : ""}${state ? `<strong>${state}</strong>` : ""}</p>`
+    : "";
   const groups = [
     ["Предпосылки", atlas.edges.filter((e) => e[1] === id).map((e) => e[0])],
     [
@@ -271,7 +282,7 @@ function relationPanel(id, doc) {
     ],
     ["Используется в", atlas.edges.filter((e) => e[0] === id).map((e) => e[1])],
   ];
-  return `<nav class="relation-panel" aria-label="Связи билета">${groups
+  return `<nav class="relation-panel" aria-label="Связи билета">${context}${groups
     .filter(([, links]) => links.length)
     .map(
       ([label, links]) =>
@@ -324,7 +335,7 @@ function attachRelations(doc, targetId) {
       if (el) {
         if (el.tagName === "SUMMARY" && el.parentElement?.matches("details.callout"))
           el.parentElement.dataset.node = id;
-        el.insertAdjacentHTML("afterend",relationPanel(id,doc));
+        el.insertAdjacentHTML("afterend",relationPanel(id,doc,el.parentElement?.querySelector(":scope > .callout-body")));
         if (id===targetId) {
           const block=el.closest("details");
           if(block) block.open=true;
@@ -347,7 +358,7 @@ function attachRelations(doc, targetId) {
     const id = atlas.lookup.get(doc.path + "#" + summary.textContent.trim());
     if (!id || !atlas.index.has(id)) continue;
     node.dataset.node = id;
-    summary.insertAdjacentHTML("afterend", relationPanel(id, doc));
+    summary.insertAdjacentHTML("afterend", relationPanel(id, doc, node.querySelector(":scope > .callout-body")));
     if (id === targetId) {
       node.open = true;
       target = node;
