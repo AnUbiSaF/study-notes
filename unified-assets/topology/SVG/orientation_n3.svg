@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 245" width="720" height="490">
+<defs><marker id="b" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#60a5fa"/></marker><marker id="g" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#4cb58b"/></marker><marker id="o" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#e8a252"/></marker></defs>
+<polygon points="154,88.05 317,153.25 220.4,203.16 57.4,137.96" fill="#60a5fa" fill-opacity=".09" stroke="#8195af" stroke-opacity=".65"/>
+<path d="M127 102L290 167.2" stroke="#8195af" stroke-dasharray="5 5" opacity=".55"/>
+<g stroke="#60a5fa" stroke-width="2.4" marker-end="url(#b)"><path d="M172 120L272 160"/><path d="M172 120L112 151"/><path d="M172 120L172 27"/></g>
+<g stroke="#4cb58b" stroke-width="2.7" marker-end="url(#g)"><path d="M172 120L222 140"/><path d="M172 120L148 155.65"/><path d="M172 120L200 61"/></g>
+<path d="M200 61V124.25" stroke="#8195af" stroke-dasharray="4 4" fill="none"/>
+<path d="M172 120L200 124.25" stroke="#8195af" stroke-dasharray="4 4" fill="none"/>
+<path d="M172 120L200 217.25" stroke="#e8a252" stroke-width="2.3" stroke-dasharray="5 3" marker-end="url(#o)"/>
+<path d="M200 124.25V187.5" stroke="#8195af" stroke-dasharray="4 4"/>
+<circle cx="172" cy="120" r="3" fill="#94a3b8"/>
+<g font-family="Arial,sans-serif" font-size="14" fill="#60a5fa"><text x="276" y="170">e₁</text><text x="91" y="161">e₂</text><text x="151" y="22">e₃</text></g>
+<g font-family="Arial,sans-serif" font-size="14" fill="#4cb58b"><text x="225" y="136">f₁</text><text x="141" y="174">f₂</text><text x="205" y="57">f₃ (σ &gt; 0)</text></g>
+<text x="205" y="231" font-family="Arial,sans-serif" font-size="14" fill="#e8a252">f₃ (σ &lt; 0)</text>
+<text x="156" y="113" font-family="Arial,sans-serif" font-size="12" fill="#94a3b8">O</text>
+<text x="43" y="111" font-family="Arial,sans-serif" font-size="12" fill="#94a3b8">плоскость e₁, e₂</text>
+</svg>

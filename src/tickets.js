@@ -1,0 +1,273 @@
+/* Preview: curated dependencies for existing cards. Each edge has a short
+   witness from the actual statement or its proof. Related links are undirected
+   and never used to infer prerequisites. Only mapped cards receive a panel. */
+const ticketMaps = {
+  matan: {
+    section: "Экзамен",
+    folder: "Экзамены и коллоквиумы/Экзамен — подготовка/",
+    files: {
+      d: "01 — Определения.md",
+      t: "03 — Теоремы — полно.md",
+      brief: "02 — Теоремы — кратко.md",
+    },
+    // Resolve by the exact heading, not list position. Omit a missing ticket.
+    headings: {
+      d2: "Метрика, метрическое пространство, подпространство",
+      d3: "Шар, замкнутый шар, окрестность точки в метрическом пространстве",
+      d8: "Внутренняя точка множества, открытое множество, внутренность",
+      d9: "Предельная точка множества",
+      d10: "Замкнутое множество, замыкание, граница",
+      d12: "Определения предела отображения (4 шт)",
+      d13: "$o$ малое",
+      d14: "Эквивалентные функции, таблица эквивалентностей",
+      d15: "Непрерывное отображение (4 определения)",
+      d16: "$O$ большое",
+      d17: "Компактное множество, секвенциальная компактность",
+      d18: "Фундаментальная последовательность",
+      d19: "Полное метрическое пространство",
+      d22: "Асимптотическое разложение",
+      d24: "Путь в метрическом пространстве",
+      t6: "Теорема о свойствах открытых множеств",
+      t8: "Теорема о замене на эквивалентную при вычислении пределов",
+      t9: "Теорема о характеристике компактов в $\\mathbb R^m$",
+      t13: "Теорема Больцано--Коши о промежуточном значении",
+      t25: "Лемма о связности отрезка",
+      t26: "Теорема о бутерброде",
+      t27: "Теорема о сохранении промежутка",
+      t28: "Теорема Больцано--Коши о сохранении линейной связности",
+      t29: "Описание линейно связных множеств в R",
+    },
+    topics: [
+      {
+        id: "metric",
+        label: "Метрика и открытые множества",
+        edges: [
+          ["d2", "d3", "Шар задаётся через расстояние до центра."],
+          [
+            "d3",
+            "d8",
+            "Для внутренней точки ищут целиком лежащий в множестве шар.",
+          ],
+          [
+            "d8",
+            "t6",
+            "В доказательстве открытости объединения и пересечения используют определение открытого множества.",
+          ],
+          [
+            "d3",
+            "d9",
+            "В определении предельной точки рассматривают проколотый шар.",
+          ],
+          [
+            "d9",
+            "d12",
+            "Предел отображения рассматривается в предельной точке области определения.",
+          ],
+        ],
+      },
+      {
+        id: "compact",
+        label: "Компактность и полнота",
+        edges: [
+          [
+            "d8",
+            "d17",
+            "В определении компактности используются открытые покрытия.",
+          ],
+          [
+            "d17",
+            "t9",
+            "В формулировке сравнивают компактность с замкнутостью и ограниченностью.",
+          ],
+          [
+            "d10",
+            "t9",
+            "Замкнутость входит в критерий для евклидова пространства.",
+          ],
+          [
+            "d2",
+            "d18",
+            "Условие Коши записывают через расстояние между членами последовательности.",
+          ],
+          [
+            "d18",
+            "d19",
+            "Полнота требует сходимости каждой фундаментальной последовательности.",
+          ],
+        ],
+      },
+      {
+        id: "limits",
+        label: "Пределы и асимптотика",
+        edges: [
+          ["d12", "d13", "В определении множитель стремится к нулю."],
+          ["d12", "d14", "В определении множитель стремится к единице."],
+          [
+            "d14",
+            "t8",
+            "Доказательство начинается с раскрытия эквивалентности обеих пар функций.",
+          ],
+          [
+            "d13",
+            "d22",
+            "Малое o используется в асимптотической шкале и в записи остатка.",
+          ],
+        ],
+      },
+      {
+        id: "continuous",
+        label: "Непрерывность и связность",
+        edges: [
+          ["d15", "t13", "Непрерывность на отрезке входит в условие теоремы."],
+          [
+            "t25",
+            "t13",
+            "В доказательстве от противного получают невозможное разбиение отрезка.",
+          ],
+          [
+            "t13",
+            "t26",
+            "Применяют теорему о промежуточном значении к непрерывной функции, меняющей знак.",
+          ],
+          [
+            "t13",
+            "t27",
+            "Промежуточное значение получают на отрезке между выбранными точками.",
+          ],
+          [
+            "d15",
+            "d24",
+            "Путь определяется как непрерывное отображение отрезка.",
+          ],
+          [
+            "d24",
+            "t28",
+            "В доказательстве образ пути соединяет выбранные точки.",
+          ],
+          ["d24", "t29", "Для двух точек промежутка явно строят путь."],
+        ],
+      },
+    ],
+    related: [
+      ["d13", "d16"],
+      ["d13", "d14"],
+      ["d8", "d9"],
+      ["d17", "d19"],
+      ["t26", "t27"],
+      ["t28", "t29"],
+    ],
+  },
+};
+function atlasFor(course) {
+  const plan = ticketMaps[course?.id];
+  if (!plan) return null;
+  const titles = Object.entries(plan.headings);
+  const index = new Map(),
+    lookup = new Map();
+  for (const [family, file] of Object.entries(plan.files)) {
+    const doc = map.get(plan.folder + file);
+    if (!doc) continue;
+    const matches = Array.from(
+      doc.content.matchAll(/^> \[!(?:definition|theorem)\]- (.+)$/gm),
+    );
+    for (const [seq, m] of matches.entries()) {
+      const title = m[1].trim();
+      const id = titles.find(([, heading]) => heading === title)?.[0];
+      if (!id) continue;
+      const body = doc.content.slice(
+        m.index,
+        matches[seq + 1]?.index ?? doc.content.length,
+      );
+      if (body.includes("⏳")) continue;
+      lookup.set(doc.path + "#" + title, id);
+      if (id[0] === family) index.set(id, { doc, title });
+    }
+  }
+  const valid = ([a, b]) => index.has(a) && index.has(b);
+  const topics = plan.topics
+    .map((t) => ({ ...t, edges: t.edges.filter(valid) }))
+    .filter((t) => t.edges.length);
+  const edges = topics.flatMap((t) => t.edges);
+  const related = plan.related.filter(valid);
+  return { ...plan, index, lookup, topics, edges, related };
+}
+function atlasLink(id) {
+  const title = atlas.index.get(id)?.title;
+  return title
+    ? `<a href="#ticket/${id}" class="ticket-link" data-ticket="${id}">${esc(title)}</a>`
+    : "";
+}
+function atlasShortcut() {
+  return atlas
+    ? `<a class="map-entry" href="#map">${icon("stack", 20)}<span><b>Карта связей билетов</b><small>Предпосылки и связанные билеты</small></span></a>`
+    : "";
+}
+function showAtlas(topicId) {
+  if (!atlas) return course();
+  const topic = atlas.topics.find((t) => t.id === topicId) || atlas.topics[0];
+  if (!topic) return course();
+  document.title = "Карта связей билетов · " + subject.title;
+  const mapTitle = "Карта связей билетов";
+  content.innerHTML = `<section class="atlas">${back(sec(subject, atlas.section), "К билетам по предмету")}
+ <div class="eyebrow">${esc(subject.title)} <span>/</span> ${esc(atlas.section)}</div>
+ <h1>${mapTitle}</h1>
+ <p class="atlas-note">Выборка из готовых билетов. Стрелка <b>А → Б</b> означает: для формулировки или доказательства Б нужен материал А.</p>
+ <nav class="map-tabs" aria-label="Темы">${atlas.topics.map((t) => `<a href="#map/${t.id}" ${t.id === topic.id ? 'aria-current="page"' : ""}>${esc(t.label)}</a>`).join("")}</nav>
+ <div class="edge-header"><span>Предпосылка</span><span>Билет</span></div>
+ <ol class="edge-list">${topic.edges
+   .map(
+     ([a, b, why]) => `<li class="edge-row">
+ <div>${atlasLink(a)}<span class="edge-direction" role="img" aria-label="нужно для">${icon("arrow", 21)}</span>${atlasLink(b)}</div><p>${esc(why)}</p>
+ </li>`,
+   )
+   .join("")}</ol>
+ </section>`;
+  typesetMath($(".atlas"));
+}
+function relationPanel(id, doc) {
+  const brief = atlas.folder + atlas.files.brief;
+  const alternate = atlas.lookup.has(brief + "#" + atlas.index.get(id).title)
+    ? `<a class="see-map" href="#ticket/${id}${brief === doc.path ? "" : "/brief"}">${brief === doc.path ? "Полное доказательство" : "Краткое доказательство"}</a>`
+    : "";
+  const groups = [
+    ["Предпосылки", atlas.edges.filter((e) => e[1] === id).map((e) => e[0])],
+    [
+      "Связанные билеты",
+      atlas.related
+        .filter((e) => e.includes(id))
+        .map((e) => (e[0] === id ? e[1] : e[0])),
+    ],
+    ["Используется в", atlas.edges.filter((e) => e[0] === id).map((e) => e[1])],
+  ];
+  const topic = atlas.topics.find((t) =>
+    t.edges.some(([a, b]) => b === id || a === id),
+  );
+  return `<nav class="relation-panel" aria-label="Связи билета">${groups
+    .filter(([, links]) => links.length)
+    .map(
+      ([label, links]) =>
+        `<div><b>${label}${label === "Связанные билеты" ? "<small>По теме, не обязательны</small>" : ""}</b><span>${links.map(atlasLink).join("")}</span></div>`,
+    )
+    .join(
+      "",
+    )}<a href="#map/${topic?.id || ""}" class="see-map">Карта связей билетов</a>${alternate}</nav>`;
+}
+function attachRelations(doc, targetId) {
+  if (!atlas || !doc.path.startsWith(atlas.folder)) return null;
+  let target = null;
+  if (doc.path.startsWith(atlas.folder + "00 "))
+    $(".article-head").insertAdjacentHTML("afterend", atlasShortcut());
+  for (const node of $$(".prose > details.callout")) {
+    const summary = node.querySelector(":scope > summary");
+    if (!summary) continue;
+    const id = atlas.lookup.get(doc.path + "#" + summary.textContent.trim());
+    if (!id || !atlas.index.has(id)) continue;
+    node.dataset.node = id;
+    summary.insertAdjacentHTML("afterend", relationPanel(id, doc));
+    if (id === targetId) {
+      node.open = true;
+      target = node;
+    }
+  }
+  return target;
+}

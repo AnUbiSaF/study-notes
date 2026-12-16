@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#101216" />
+    <title>ТП26 · Учебный архив</title>
+    <meta
+      name="description"
+      content="Лекции, практики, справочники и билеты первого семестра ТП26."
+    />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="../unified-assets/icon.svg"
+    />
+    <script>
+      try {
+        if (localStorage.getItem("tp26-theme") === "light")
+          document.documentElement.dataset.theme = "light";
+      } catch {}
+    </script>
+    <link
+      rel="preload"
+      href="../unified-assets/fonts/onest-cyrillic-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="../unified-assets/style.css" />
+    <script>
+      window.MathJax = {
+        tex: {
+          inlineMath: [
+            ["$", "$"],
+            ["\\(", "\\)"],
+          ],
+          displayMath: [
+            ["$$", "$$"],
+            ["\\[", "\\]"],
+          ],
+          processEscapes: true,
+          tags: "ams",
+        },
+        options: {
+          skipHtmlTags: [
+            "script",
+            "noscript",
+            "style",
+            "textarea",
+            "pre",
+            "code",
+          ],
+        },
+        startup: { typeset: false },
+      };
+    </script>
+    <script defer src="../unified-assets/marked.min.js"></script>
+    <script defer src="../src/notes.js"></script>
+    <script defer src="../src/tickets.js"></script>
+    <script defer src="../src/app.js"></script>
+  </head>
+  <body data-subject="topology">
+    <a class="skip" href="#content">Перейти к материалам</a>
+    <header class="topbar">
+      <div class="frame bar">
+        <a class="brand" href="../" aria-label="ТП26 · Главная"
+          ><svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true">
+            <g id="symbol" fill="#b9f796">
+              <path d="M1 12 18 2l17 10-17 10z" />
+              <path
+                d="m1 18 3.8-2.2L18 23.6l13.2-7.8L35 18 18 28z"
+                opacity=".8"
+              />
+              <path
+                d="m1 24 3.8-2.2L18 29.6l13.2-7.8L35 24 18 34z"
+                opacity=".58"
+              />
+            </g></svg
+          >ТП<span>26</span></a
+        >
+        <nav class="primary" aria-label="Главное меню" id="primary"></nav>
+        <div class="tools">
+          <button id="next-material" type="button" class="next" hidden></button
+          ><button
+            type="button"
+            id="open-search"
+            class="search-key"
+            aria-label="Найти материал"
+          ></button
+          ><button
+            class="icon"
+            type="button"
+            id="theme"
+            aria-label="Сменить тему"
+          ></button>
+        </div>
+      </div>
+      <div class="reading-progress" aria-hidden="true"></div>
+    </header>
+    <main id="content" class="frame" tabindex="-1">
+      <p class="loading">Загружаем архив…</p>
+    </main>
+    <footer class="frame footer">
+      <span>ТП26 &nbsp;·&nbsp; Учебный архив</span
+      ><button type="button" id="top">Наверх ↑</button>
+    </footer>
+    <dialog id="finder" aria-labelledby="finder-title">
+      <h2 class="sr" id="finder-title">Поиск по материалам</h2>
+      <div class="query">
+        <span id="magnify"></span
+        ><input
+          id="search"
+          placeholder="Найти лекцию, тему, практику…"
+          type="search"
+          aria-label="Поиск по материалам"
+          autocomplete="off"
+          spellcheck="false"
+        /><button class="icon" data-close aria-label="Закрыть поиск"></button>
+      </div>
+      <div class="search-scope"></div>
+      <div id="results"></div>
+      <div class="keys">
+        <span><kbd>↑</kbd> <kbd>↓</kbd> выбор</span
+        ><span><kbd>↵</kbd> открыть</span><span><kbd>esc</kbd> закрыть</span>
+      </div>
+    </dialog>
+  </body>
+</html>
