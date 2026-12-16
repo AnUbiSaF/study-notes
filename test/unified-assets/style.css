@@ -2349,3 +2349,14 @@ html[data-theme="light"] .atlas-world .overview .graph-plane a[data-exam] {
   }
   .atlas-world .graph-search-action a:focus-visible {outline:2px solid currentColor;outline-offset:2px}
 }
+
+.atlas-world .graph-summary > .graph-summary-short {display:none}
+@media (max-width:650px) {
+  .atlas-world .overview .graph-summary > .graph-summary-full {display:none}
+  .atlas-world .overview .graph-summary > .graph-summary-short {
+    display:block;
+    font-size:clamp(20px,calc(11px / var(--map-scale)),100px);
+    padding-inline:.22em;
+    letter-spacing:-.02em;
+  }
+}

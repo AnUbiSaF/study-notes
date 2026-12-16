@@ -18,6 +18,16 @@ function graphCanvas(initialTopic) {
   const groups = atlas.topics.map(t=>({...t,ids:nodes.filter(id=>member.get(id)===t.id)})).filter(t=>t.ids.length);
   const loose = nodes.filter(id=>!member.has(id));
   if(loose.length) groups.push({id:"other",label:"Прочие материалы",ids:loose});
+  const narrowOverviewTitles=subject.id==="matan"?{
+    metric:"Метрика",
+    compact:"Компактность",
+    limits:"Пределы",
+    continuous:"Непрер. и связность",
+    sequence:"Последов. и числа",
+    sets:"Множества",
+    linear:"Линейные пространства",
+    derivative:"Разложения и Тейлор"
+  }:{};
   const positions=new Map(), bounds=new Map(), groupHtml=[];
   const nw=238, dx=nw+28, gap=36, outer=30, inner=22, head=56;
   const cols=groups.length>5?3:groups.length>2?2:1;
@@ -59,8 +69,12 @@ function graphCanvas(initialTopic) {
     const h=ny-y-gap+inner;
     ys[col]=y+h+outer;bounds.set(g.id,{x,y,w,h});
     const gold=g.ids.filter(exam).length;
+    const shortTitle=narrowOverviewTitles[g.id];
+    const overviewTitle=shortTitle
+      ? `<span class="graph-summary-full">${esc(g.label)}</span><span class="graph-summary-short" aria-hidden="true">${esc(shortTitle)}</span>`
+      : `<span>${esc(g.label)}</span>`;
     groupHtml.push(`<div class="graph-cluster" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"><b>${esc(g.label)}</b><small>${g.ids.length}</small></div>
-    <button type="button" class="graph-summary" data-cluster="${esc(g.id)}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px" aria-label="Приблизить: ${esc(g.label)}"><span>${esc(g.label)}</span><small>${g.ids.length}${gold?` · <em>◆ ${gold}</em>`:""}</small></button>`);
+    <button type="button" class="graph-summary" data-cluster="${esc(g.id)}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px" aria-label="Приблизить: ${esc(g.label)}">${overviewTitle}<small>${g.ids.length}${gold?` · <em>◆ ${gold}</em>`:""}</small></button>`);
   }
   const width=widths.reduce((sum,w)=>sum+w+outer,outer), height=Math.max(...ys);
   function path([a,b], isRelated) {
