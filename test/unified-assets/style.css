@@ -2212,3 +2212,9 @@ html[data-theme="light"] .graph-summary em{color:#7a4c02}
 .section-filter input { min-width: 0; width: 100%; padding: 10px 12px; min-height: 44px; border: 1px solid var(--stroke); border-radius: 8px; background: var(--panel); color: var(--text); font: inherit; font-size: 16px; }
 .section-filter-count { color: var(--muted); font-size: 13px; margin: 0 0 .5rem; }
 .section-filter-count:empty, .section-filter-rows [hidden] { display: none; }
+
+.ticket-copy-link { display: inline-flex; align-items: center; min-height: 36px; margin-inline-end: .6rem; padding: 2px 6px; border-radius: 6px; color: var(--accent); font-size: 13px; text-align: start; }
+.ticket-copy-link:hover { background: var(--soft); }
+.ticket-copy-status { color: var(--muted); font-size: 13px; }
+.ticket-copy-fallback { display: block; width: 100%; min-width: 0; margin-top: .5rem; padding: 8px; border: 1px solid var(--stroke); border-radius: 6px; background: var(--panel); color: var(--text); font: inherit; font-size: 16px; }
+@media (max-width: 890px) { .ticket-copy-link { min-height: 44px; } }
