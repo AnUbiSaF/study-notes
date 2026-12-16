@@ -661,8 +661,8 @@ function displayDoc(path, targetId = "") {
     const titleOf = (h) => {
       const text = h.textContent.trim().replace(/\$/g, "");
       const id = h.closest("details[data-node]")?.dataset.node;
-      const position = id?.match(/^idx-([td])(\d+)$/);
-      return position ? (position[1] === "t" ? "Теорема " : "Определение ") + position[2] + " · " + text : text;
+      const node = subject.id === "matan" && atlas?.index.get(id);
+      return node?.tablePosition ? (node.kind === "t" ? "Теорема " : "Определение ") + node.tablePosition + " (по порядку) · " + text : text;
     };
     const cleanKey = (value) => value.toLocaleLowerCase("ru").replace(/ё/g, "е").replace(/№/g, " ").trim();
     const cardCount = headings.filter((h) => h.tagName === "SUMMARY").length;
@@ -673,7 +673,7 @@ function displayDoc(path, targetId = "") {
     }).join("");
     const list = (name) => {
       const filter = cardCount > 4
-        ? '<label class="reader-outline-filter"><span>Номер или название билета</span><input type="search" autocomplete="off"></label>'
+        ? `<label class="reader-outline-filter"><span>${subject.id === "matan" ? "Позиция в таблице или название" : "Номер или название билета"}</span><input type="search" autocomplete="off"></label>`
         : "";
       return filter + `<div class="reader-outline-items" aria-label="${name}">${items}</div><p class="reader-outline-empty" hidden role="status">Ничего не найдено</p>`;
     };
@@ -693,7 +693,7 @@ function displayDoc(path, targetId = "") {
         buttons.forEach((button, i) => {
           const label = cleanKey(titleOf(headings[i]));
           const ticketNumber = label.match(/^(?:билет|теорема|определение)\s+(\d+)/)?.[1];
-          const numbers = ticketNumber ? [Number(ticketNumber)] : (label.match(/\d+/g) || []).map(Number);
+          const numbers = ticketNumber ? [Number(ticketNumber)] : [];
           const visible = terms.every((term) => /^\d+$/.test(term) ? numbers.includes(Number(term)) : label.includes(term));
           button.hidden = !visible;
           if (visible) matching++;
