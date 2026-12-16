@@ -2231,3 +2231,34 @@ html[data-theme="light"] .graph-summary em{color:#7a4c02}
   transform-origin: 8px 5px;
   transform: scale(.75);
 }
+
+/* Let the canvas use the remaining viewport even on a short phone in landscape. */
+@media (orientation: landscape) and (max-height: 430px) {
+  .atlas-world.graph-fullscreen {margin:0}
+  .atlas-world.graph-fullscreen > .back {display:none}
+  .atlas-world.graph-fullscreen .graph-controls {
+    display:flex;
+    flex:0 0 auto;
+    flex-wrap:wrap;
+    align-items:flex-end;
+    gap:.3rem .65rem;
+    margin:.05rem 0 .4rem;
+  }
+  .atlas-world.graph-fullscreen .graph-find,
+  .atlas-world.graph-fullscreen .graph-topic-label {flex:1 1 10rem;min-width:0}
+  .atlas-world.graph-fullscreen .graph-find input,
+  .atlas-world.graph-fullscreen .graph-topic {width:100%;min-width:0}
+  .atlas-world.graph-fullscreen .graph-results:empty {display:none}
+  .atlas-world.graph-fullscreen .graph-results:not(:empty) {
+    flex:0 0 100%;
+    max-height:3.75rem;
+    overflow:auto;
+  }
+  .atlas-world.graph-fullscreen .graph-key {
+    flex:0 0 auto;
+    font-size:.72rem;
+    margin:.2rem 0 0;
+    padding:0;
+  }
+  .atlas-world.graph-fullscreen .graph-frame {flex:1 1 0;min-height:0}
+}
