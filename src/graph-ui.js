@@ -274,11 +274,14 @@ function graphCanvas(initialTopic) {
       ? (node.kind === "t" ? "Теорема " : "Определение ") + node.tablePosition + " (по порядку) · " + label(id)
       : label(id);
   };
+  const aliasKey = value => norm(value).normalize("NFC").trim().replace(/\s*[‐‑‒–—−-]\s*/g,"-").replace(/\s+/g," ");
   function renderFind() {
     const query = norm(find.value.trim());
+    const exactAlias = aliasKey(query);
     const byNumber = query.match(/^(?:(билет|теорема|определение)\s+)?№?\s*(\d+)$/);
     const found = query ? nodes.filter(id => {
-      if (!byNumber) return norm(label(id)).includes(query);
+      if (!byNumber) return norm(label(id)).includes(query) ||
+        (atlas.index.get(id).aliases || []).some(alias => aliasKey(alias) === exactAlias);
       const [, type, number] = byNumber;
       const node = atlas.index.get(id);
       if (node.tablePosition) {
