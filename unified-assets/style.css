@@ -2176,3 +2176,13 @@ html[data-theme="light"] .graph-summary em{color:#7a4c02}
 .overview .graph-summary small{display:none}
 .overview .graph-plane svg{opacity:.68}
 @media(max-width:650px){.atlas-world .graph-controls{display:grid;grid-template-columns:1fr 1fr}.atlas-world .graph-find,.atlas-world .graph-topic-label{min-width:0}.atlas-world .graph-find input{width:100%;min-width:0}.atlas-world .graph-results,.atlas-world .graph-zoom-control,.atlas-world .graph-legend{grid-column:1/-1}.atlas-world .graph-key{font-size:.77rem}.atlas-world .graph-legend{min-height:32px}.atlas-world .graph-controls:not(:has(.graph-results:empty)) .graph-results{grid-row:2}.atlas-world .eyebrow{margin-top:.7rem}}
+
+.reader-outline-filter { display: grid; gap: .3rem; padding: 6px 12px 10px; font-size: 13px; color: var(--muted); }
+.reader-outline-filter input { min-width: 0; width: 100%; padding: 8px; border: 1px solid var(--stroke); border-radius: 6px; background: var(--panel); color: var(--text); font: inherit; }
+.reader-outline-items button[hidden] { display: none; }
+.reader-outline-empty { padding: .5rem .75rem; color: var(--muted); font-size: 14px; }
+.prose > details[data-node] > summary { scroll-margin-top: calc(var(--head) + 14px); }
+@media (max-width: 890px) {
+  .mobile-outline .reader-outline-items { max-height: 45svh; overflow-y: auto; overflow-wrap: anywhere; }
+  .mobile-outline .reader-outline-filter input { font-size: 16px; }
+}
