@@ -226,7 +226,32 @@ function graphCanvas(initialTopic) {
   });
   const find=$(".graph-search"), results=$(".graph-results");
   const norm=s=>s.toLocaleLowerCase("ru").replace(/ё/g,"е");
-  find.oninput=()=>{const q=norm(find.value.trim()), found=q?nodes.filter(id=>norm(label(id)).includes(q)):[];results.innerHTML=q?(found.length?found.slice(0,8).map(id=>`<button type="button" data-find="${esc(id)}">${esc(label(id))}</button>`).join(""):"<small>Нет совпадений.</small>"):""};
+  find.placeholder = subject.id === "matan" ? "Название или позиция в таблице" : "Название или номер билета";
+  const positionLabel = id => {
+    const node = atlas.index.get(id);
+    return node.tablePosition
+      ? (node.kind === "t" ? "Теорема " : "Определение ") + node.tablePosition + " (по порядку) · " + label(id)
+      : label(id);
+  };
+  find.oninput = () => {
+    const query = norm(find.value.trim());
+    const byNumber = query.match(/^(?:(билет|теорема|определение)\s+)?№?\s*(\d+)$/);
+    const found = query ? nodes.filter(id => {
+      if (!byNumber) return norm(label(id)).includes(query);
+      const [, type, number] = byNumber;
+      const node = atlas.index.get(id);
+      if (node.tablePosition) {
+        const kind = node.kind === "t" ? "теорема" : "определение";
+        return node.tablePosition === Number(number) && (!type || type === "билет" || type === kind);
+      }
+      if (type && type !== "билет") return false;
+      const shown = norm(label(id)).match(/^(?:№\s*|билет\s+(?:№\s*)?)(\d+)(?!\d)/)?.[1];
+      return shown != null && Number(shown) === Number(number);
+    }) : [];
+    results.innerHTML = query ? (found.length
+      ? found.slice(0, 8).map(id => `<button type="button" data-find="${esc(id)}">${esc(positionLabel(id))}</button>`).join("")
+      : "<small>Нет совпадений.</small>") : "";
+  };
   results.onclick=e=>{const id=e.target.closest("[data-find]")?.dataset.find;if(id){results.replaceChildren();select(id,true);nodesById.get(id)?.focus({preventScroll:true});}};
   find.onkeydown=e=>{if(e.key==="Enter")results.querySelector("button")?.click();if(e.key==="Escape"){find.value="";results.replaceChildren();}};
   if(saved&&!initialTopic){({tx,ty,scale}=saved);topicInput.value=saved.topic||"";select(saved.selected||"");}
