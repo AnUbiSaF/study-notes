@@ -412,7 +412,7 @@ function portal() {
  <div class="hero-copy"><div class="kicker"><i></i>МАТМЕХ СПбГУ <span>/</span> 1 СЕМЕСТР</div>
  <h1>Учебный архив</h1>
  <p>${manifest.length} предметов <i>·</i> ${count(manifest.reduce((sum, s) => sum + all(s).length, 0))}</p>
- ${resume() || `<button class="newest" id="exams-link">${icon("cap", 18)} Экзамены</button>`}</div>
+ ${resume() || ""}<button class="newest" id="exams-link">${icon("cap", 18)} Экзамены</button></div>
  <div class="drawing" aria-hidden="true"><canvas id="knot"></canvas><span class="fig">Рис. 01 &nbsp; / &nbsp; Трилистник</span></div>
  </section>
  <div class="dashboard"><section class="courses"><div class="section-title"><h2>Предметы</h2><div class="seg" aria-label="Фильтр предметов"><button aria-pressed="true" data-filter="all">Все</button><button aria-pressed="false" data-filter="active">В процессе</button><button aria-pressed="false" data-filter="completed">Завершённые</button></div></div>
@@ -497,7 +497,7 @@ function subjectHead(c = "") {
 function course() {
   document.title = subject.title + " · ТП26";
   content.innerHTML =
-    subjectHead() +
+    subjectHead() + atlasShortcut() +
     `<div class="shelves">${cats(subject)
       .map((c) => {
         const list = visible.filter((d) => d.category === c).sort(byTitle);
@@ -734,9 +734,10 @@ function navigate() {
     else portal();
   } else if (h === "#map" || h.startsWith("#map/")) showAtlas(h.slice(5));
   else if (h.startsWith("#ticket/")) {
-    const [, id, version] = h.split("/");
+    const [, encodedId, version] = h.split("/");
+    const id = decodeURIComponent(encodedId);
     const node = atlas?.index.get(id);
-    const brief = atlas?.folder + atlas?.files.brief;
+    const brief = atlas?.files?.brief ? atlas.folder + atlas.files.brief : "";
     if (!node) course();
     else
       displayDoc(

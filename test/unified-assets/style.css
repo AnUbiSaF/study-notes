@@ -2087,3 +2087,31 @@ body:has(dialog[open]) {
     margin-right: 8px;
   }
 }
+
+/* Dependency canvas */
+.graph-controls{display:flex;flex-wrap:wrap;gap:.65rem 1rem;align-items:end;margin:1.2rem 0 .65rem}
+.graph-find{display:grid;gap:.25rem;font-size:.83rem;flex:1 1 11rem}
+.graph-find input,.graph-controls button{border:1px solid currentColor;border-radius:.5rem;padding:.5rem .7rem;background:transparent;color:inherit;min-height:44px;font:inherit;}
+.graph-zoom-control{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap}
+.graph-zoom{min-width:3.2em;text-align:center;font-size:.85rem}
+.graph-results{display:flex;flex-wrap:wrap;gap:.35rem}
+.graph-results:empty{display:none}
+.graph-legend{font-size:.82rem;padding:.35rem 0}
+.graph-frame{max-width:100%;overflow:auto;overscroll-behavior:contain;max-height:68svh;min-height:14rem;border:1px solid color-mix(in srgb,currentColor 22%,transparent);border-radius:1rem;background-image:radial-gradient(color-mix(in srgb,currentColor 18%,transparent) 1px, transparent 1px);background-size:17px 17px}
+.graph-stage{position:relative;margin:0 auto}
+.graph-plane{position:absolute;left:0;top:0;transform-origin:top left;color:inherit}
+.graph-plane svg{pointer-events:none;position:absolute;inset:0}
+.graph-plane svg path[data-a]{stroke:currentColor;opacity:.72;stroke-width:1.8;fill:none}
+.graph-plane svg marker path{fill:currentColor}
+.graph-plane svg path.optional{stroke-dasharray:6 5;opacity:.44}
+.graph-plane svg path.dim{opacity:.17}
+.graph-plane a{position:absolute;box-sizing:border-box;display:grid;place-items:center;text-align:center;text-wrap:pretty;padding:.4rem;font-size:.85rem;line-height:1.2;border:1px solid color-mix(in srgb,currentColor 42%,transparent);color:inherit;background:Canvas;border-radius:.72rem;text-decoration:none}
+.graph-plane a.dim{opacity:.45}
+.graph-plane a.selected,.graph-plane a:focus-visible{border-width:2px;box-shadow:0 0 0 3px color-mix(in srgb,currentColor 20%,transparent)}
+.graph-key,.graph-detail{font-size:.85rem;padding:.45rem 0}
+.graph-detail li{margin:.35rem 0}
+.graph-list{margin-top:1rem}
+.graph-list summary{cursor:pointer;min-height:44px;padding:.65rem 0}
+@media(max-width:650px){.graph-frame{max-height:63svh}.graph-controls{align-items:center}.graph-find,.graph-results{flex-basis:100%}.graph-controls button{padding:.45rem .55rem}.atlas .map-tabs a{min-height:44px;display:inline-flex;align-items:center}.mobile-outline button{min-height:44px}.graph-stage{margin-inline:0}}
+.graph-plane a span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+.hero-copy #exams-link{margin-block-start:.45rem}

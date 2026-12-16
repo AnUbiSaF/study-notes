@@ -159,6 +159,19 @@ const ticketMaps = {
   },
 };
 function atlasFor(course) {
+  const extra = extraTicketMaps[course?.id];
+  if (extra) {
+    const index = new Map(), lookup = new Map();
+    for (const [id, node] of Object.entries(extra.nodes)) {
+      const doc = map.get(node.path);
+      if (!doc || (node.heading && !doc.content.includes(node.heading))) continue;
+      index.set(id, {doc, title: node.title, heading: node.heading});
+      lookup.set(doc.path + "#" + (node.heading || ""), id);
+    }
+    const valid = ([a,b]) => index.has(a) && index.has(b);
+    const topics = extra.topics.map(t => ({...t, edges:t.edges.filter(valid), nodes:(t.nodes || []).filter(id=>index.has(id))}));
+    return {...extra, index, lookup, topics, edges:topics.flatMap(t=>t.edges), related:(extra.related || []).filter(valid)};
+  }
   const plan = ticketMaps[course?.id];
   if (!plan) return null;
   const titles = Object.entries(plan.headings);
@@ -191,15 +204,15 @@ function atlasFor(course) {
   const related = plan.related.filter(valid);
   return { ...plan, index, lookup, topics, edges, related };
 }
-function atlasLink(id) {
+function atlasLink(id, label) {
   const title = atlas.index.get(id)?.title;
   return title
-    ? `<a href="#ticket/${id}" class="ticket-link" data-ticket="${id}">${esc(title)}</a>`
+    ? `<a href="#ticket/${encodeURIComponent(id)}" class="ticket-link" data-ticket="${id}">${esc(label || title)}</a>`
     : "";
 }
 function atlasShortcut() {
   return atlas
-    ? `<a class="map-entry" href="#map">${icon("stack", 20)}<span><b>Карта связей билетов</b><small>Предпосылки и связанные билеты</small></span></a>`
+    ? `<a class="map-entry" href="#map">${icon("stack", 20)}<span><b>Карта зависимостей</b><small>Темы, предпосылки и связанные материалы</small></span></a>`
     : "";
 }
 function showAtlas(topicId) {
@@ -207,12 +220,25 @@ function showAtlas(topicId) {
   const topic = atlas.topics.find((t) => t.id === topicId) || atlas.topics[0];
   if (!topic) return course();
   document.title = "Карта связей билетов · " + subject.title;
-  const mapTitle = "Карта связей билетов";
-  content.innerHTML = `<section class="atlas">${back(sec(subject, atlas.section), "К билетам по предмету")}
+  const mapTitle = "Карта зависимостей";
+  content.innerHTML = `<section class="atlas">${back(base + subject.id + "/", "К предмету")}
  <div class="eyebrow">${esc(subject.title)} <span>/</span> ${esc(atlas.section)}</div>
  <h1>${mapTitle}</h1>
- <p class="atlas-note">Выборка из готовых билетов. Стрелка <b>А → Б</b> означает: для формулировки или доказательства Б нужен материал А.</p>
+ <p class="atlas-note">Стрелка <b>А → Б</b> означает: материал А помогает понять или доказать Б.</p>
  <nav class="map-tabs" aria-label="Темы">${atlas.topics.map((t) => `<a href="#map/${t.id}" ${t.id === topic.id ? 'aria-current="page"' : ""}>${esc(t.label)}</a>`).join("")}</nav>
+ <div class="graph-controls">
+ <label class="graph-find">Найти узел<input class="graph-search" type="search" placeholder="Например, непрерывность" autocomplete="off"></label>
+ <div class="graph-results" aria-live="polite"></div>
+ <div class="graph-zoom-control" aria-label="Масштаб">
+ <button data-zoom="out" aria-label="Уменьшить">−</button><output class="graph-zoom"></output><button data-zoom="in" aria-label="Увеличить">+</button>
+ <button data-zoom="fit">Вписать</button><button data-zoom="reset">Сбросить</button>
+ </div>
+ <label class="graph-legend"><input class="graph-related" type="checkbox"> Показать связи по теме</label>
+ </div>
+ <div class="graph-frame" tabindex="0" aria-label="Граф зависимостей, прокручиваемая область"><div class="graph-stage"></div></div>
+ <p class="graph-key">Сплошная стрелка — предпосылка. Пунктир — связь по теме.</p>
+ <div class="graph-detail" aria-live="polite"></div>
+ <details class="graph-list"><summary>Связи списком</summary>
  <div class="edge-header"><span>Предпосылка</span><span>Билет</span></div>
  <ol class="edge-list">${topic.edges
    .map(
@@ -220,12 +246,13 @@ function showAtlas(topicId) {
  <div>${atlasLink(a)}<span class="edge-direction" role="img" aria-label="нужно для">${icon("arrow", 21)}</span>${atlasLink(b)}</div><p>${esc(why)}</p>
  </li>`,
    )
-   .join("")}</ol>
+   .join("")}</ol></details>
  </section>`;
+  graphCanvas(topic);
   typesetMath($(".atlas"));
 }
 function relationPanel(id, doc) {
-  const brief = atlas.folder + atlas.files.brief;
+  const brief = atlas.files?.brief ? atlas.folder + atlas.files.brief : "";
   const alternate = atlas.lookup.has(brief + "#" + atlas.index.get(id).title)
     ? `<a class="see-map" href="#ticket/${id}${brief === doc.path ? "" : "/brief"}">${brief === doc.path ? "Полное доказательство" : "Краткое доказательство"}</a>`
     : "";
@@ -250,10 +277,34 @@ function relationPanel(id, doc) {
     )
     .join(
       "",
-    )}<a href="#map/${topic?.id || ""}" class="see-map">Карта связей билетов</a>${alternate}</nav>`;
+    )}<a href="#map/${topic?.id || ""}" class="see-map">Карта зависимостей</a>${alternate}</nav>`;
 }
 function attachRelations(doc, targetId) {
-  if (!atlas || !doc.path.startsWith(atlas.folder)) return null;
+  if (!atlas) return null;
+  if (!atlas.folder) {
+    const all = [...atlas.index.entries()].filter(([,n])=>n.doc.path===doc.path);
+    if (!all.length) return null;
+    const headings = [...document.querySelectorAll(".prose h2,.prose h3,.prose h4,.prose summary")];
+    const textOf = h => h.textContent.trim().replace(/\s+/g," ");
+    let target = null;
+    for (const [id,n] of all) {
+      const expected = n.heading?.trim().replace(/\s+/g," ");
+      const el = expected && (headings.find(h=>textOf(h)===expected) || headings.find(h=>textOf(h).includes(expected)));
+      if (el) {
+        el.insertAdjacentHTML("afterend",relationPanel(id,doc));
+        if (id===targetId) {
+          const block=el.closest("details");
+          if(block) block.open=true;
+          target=block||el;
+        }
+      } else if (!n.heading || id===targetId) {
+        $(".article-head").insertAdjacentHTML("afterend",relationPanel(id,doc));
+        if(id===targetId) target=$(".article-head");
+      }
+    }
+    return target;
+  }
+  if (!doc.path.startsWith(atlas.folder)) return null;
   let target = null;
   if (doc.path.startsWith(atlas.folder + "00 "))
     $(".article-head").insertAdjacentHTML("afterend", atlasShortcut());
