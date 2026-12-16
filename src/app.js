@@ -273,7 +273,7 @@ document.addEventListener("keydown", (e) => {
     else finder.close();
   }
   if (e.key === "Escape" && !finder.open)
-    document.body.classList.remove("focus");
+    document.body.classList.remove("focus","map-expanded");
 });
 /* A projected, parametric (2,3) torus knot. Curves are depth-sorted so the
    projection stays legible without a WebGL dependency or a perpetual animation. */
@@ -453,12 +453,12 @@ function favorites() {
   );
 }
 function navSubjects(category = "") {
-  return `<nav class="sections" aria-label="Разделы предмета"><a href="${base + subject.id}/" ${!category ? 'aria-current="page"' : ""}>Обзор</a>${cats(
-    subject,
-  )
+  const sections=cats(subject);
+  const listed=atlas && !sections.includes("Справочник") ? [...sections,"Справочник"] : sections;
+  return `<nav class="sections" aria-label="Разделы предмета"><a href="${base + subject.id}/" ${!category ? 'aria-current="page"' : ""}>Обзор</a>${listed
     .map(
       (c) =>
-        `<a href="${sec(subject, c)}" ${category === c ? 'aria-current="page"' : ""}>${esc(c)}<small>${visible.filter((d) => d.category === c).length}</small></a>`,
+        `<a href="${sec(subject, c)}" ${category === c ? 'aria-current="page"' : ""}>${esc(c)}<small>${visible.filter((d) => d.category === c).length || (c==="Справочник"&&atlas ? "Карта" : 0)}</small></a>`,
     )
     .join("")}</nav>`;
 }
@@ -511,7 +511,7 @@ function course() {
       .join("")}</div>`;
 }
 function categoryPage(c, prefix = "") {
-  if (!cats(subject).includes(c)) {
+  if (!cats(subject).includes(c) && !(atlas && c==="Справочник")) {
     course();
     return;
   }
@@ -545,7 +545,7 @@ function categoryPage(c, prefix = "") {
   content.innerHTML =
     subjectHead(c) +
     `<section class="doc-list">${prefix ? back(goUp, "На уровень выше") : ""}<div class="section-title"><h2>${esc(heading)}</h2>${!prefix ? saveBtn(null, c) : ""}</div>${notice ? `<p class="notice">${esc(notice)}</p>` : ""}
- ${atlas?.section === c && !prefix ? atlasShortcut() : ""}
+ ${atlas && (atlas.section===c || c==="Справочник") && !prefix ? atlasShortcut() : ""}
  ${Array.from(folders)
    .map(
      (folder) =>
@@ -719,7 +719,7 @@ function navigate() {
   window.onscroll = null;
   if (currentDoc) window.MathJax?.typesetClear?.([content]);
   currentDoc = null;
-  document.body.classList.remove("focus");
+  document.body.classList.remove("focus","map-expanded");
   clearNextNavigation();
   menu();
   const h = location.hash;

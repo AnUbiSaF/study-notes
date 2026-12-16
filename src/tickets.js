@@ -158,6 +158,17 @@ const ticketMaps = {
     ],
   },
 };
+function withSupport(atlas, course) {
+  const support=typeof graphSupportNodes==="undefined"?[]:(graphSupportNodes[course.id]||[]);
+  for(const node of support){
+    const doc=map.get(node.path), topic=atlas.topics.find(t=>t.id===node.topic);
+    if(!doc||!doc.content.includes(node.heading)||!atlas.index.has(node.to)||!topic)continue;
+    atlas.index.set(node.id,{doc,title:node.title,heading:node.heading});
+    atlas.lookup.set(doc.path+"#"+node.heading,node.id);
+    const edge=[node.id,node.to,node.witness];topic.edges.push(edge);atlas.edges.push(edge);
+  }
+  return atlas;
+}
 function atlasFor(course) {
   const extra = extraTicketMaps[course?.id];
   if (extra) {
@@ -170,7 +181,7 @@ function atlasFor(course) {
     }
     const valid = ([a,b]) => index.has(a) && index.has(b);
     const topics = extra.topics.map(t => ({...t, edges:t.edges.filter(valid), nodes:(t.nodes || []).filter(id=>index.has(id))}));
-    return {...extra, index, lookup, topics, edges:topics.flatMap(t=>t.edges), related:(extra.related || []).filter(valid)};
+    return withSupport({...extra, index, lookup, topics, edges:topics.flatMap(t=>t.edges), related:(extra.related || []).filter(valid)}, course);
   }
   const plan = ticketMaps[course?.id];
   if (!plan) return null;
@@ -202,7 +213,7 @@ function atlasFor(course) {
     .filter((t) => t.edges.length);
   const edges = topics.flatMap((t) => t.edges);
   const related = plan.related.filter(valid);
-  return { ...plan, index, lookup, topics, edges, related };
+  return withSupport({ ...plan, index, lookup, topics, edges, related }, course);
 }
 function atlasLink(id, label) {
   const title = atlas.index.get(id)?.title;
@@ -217,39 +228,30 @@ function atlasShortcut() {
 }
 function showAtlas(topicId) {
   if (!atlas) return course();
-  const topic = atlas.topics.find((t) => t.id === topicId) || atlas.topics[0];
-  if (!topic) return course();
-  document.title = "Карта связей билетов · " + subject.title;
-  const mapTitle = "Карта зависимостей";
-  content.innerHTML = `<section class="atlas">${back(base + subject.id + "/", "К предмету")}
- <div class="eyebrow">${esc(subject.title)} <span>/</span> ${esc(atlas.section)}</div>
- <h1>${mapTitle}</h1>
- <p class="atlas-note">Стрелка <b>А → Б</b> означает: материал А помогает понять или доказать Б.</p>
- <nav class="map-tabs" aria-label="Темы">${atlas.topics.map((t) => `<a href="#map/${t.id}" ${t.id === topic.id ? 'aria-current="page"' : ""}>${esc(t.label)}</a>`).join("")}</nav>
+  document.title = "Карта зависимостей · " + subject.title;
+  content.innerHTML = `<section class="atlas atlas-world">
+ ${back(sec(subject, "Справочник"), "К справочнику")}
+ <div class="eyebrow">${esc(subject.title)} <span>/</span> Справочник</div>
+ <div class="graph-header"><div><h1>Карта зависимостей</h1><p class="atlas-note">Все темы на одной карте · ${atlas.index.size} материалов</p></div><button type="button" class="graph-expand" data-fullscreen aria-expanded="false">На весь экран</button></div>
  <div class="graph-controls">
- <label class="graph-find">Найти узел<input class="graph-search" type="search" placeholder="Например, непрерывность" autocomplete="off"></label>
+ <label class="graph-find">Найти узел<input class="graph-search" type="search" placeholder="Название материала" autocomplete="off"></label>
  <div class="graph-results" aria-live="polite"></div>
+ <label class="graph-topic-label">Перейти к теме<select class="graph-topic"></select></label>
  <div class="graph-zoom-control" aria-label="Масштаб">
  <button data-zoom="out" aria-label="Уменьшить">−</button><output class="graph-zoom"></output><button data-zoom="in" aria-label="Увеличить">+</button>
- <button data-zoom="fit">Вписать</button><button data-zoom="reset">Сбросить</button>
+ <button data-zoom="fit">Вся карта</button><button data-zoom="reset">Сбросить</button>
  </div>
  <label class="graph-legend"><input class="graph-related" type="checkbox"> Показать связи по теме</label>
+ <button type="button" class="graph-expand graph-close" data-fullscreen aria-expanded="false">Закрыть полный экран</button>
  </div>
- <div class="graph-frame" tabindex="0" aria-label="Граф зависимостей, прокручиваемая область"><div class="graph-stage"></div></div>
- <p class="graph-key">Сплошная стрелка — предпосылка. Пунктир — связь по теме.</p>
+ <div class="graph-frame" tabindex="0" aria-label="Граф зависимостей. Стрелки клавиатуры перемещают карту, плюс и минус меняют масштаб."><div class="graph-stage"></div></div>
+ <p class="graph-key">А → Б: А нужно для понимания Б. Пунктир: по теме. <span class="graph-gold">◆</span> Экзамен: материал в карте экзамена; «Архив билетов»: в списке-ориентире.</p>
  <div class="graph-detail" aria-live="polite"></div>
  <details class="graph-list"><summary>Связи списком</summary>
- <div class="edge-header"><span>Предпосылка</span><span>Билет</span></div>
- <ol class="edge-list">${topic.edges
-   .map(
-     ([a, b, why]) => `<li class="edge-row">
- <div>${atlasLink(a)}<span class="edge-direction" role="img" aria-label="нужно для">${icon("arrow", 21)}</span>${atlasLink(b)}</div><p>${esc(why)}</p>
- </li>`,
-   )
-   .join("")}</ol></details>
- </section>`;
-  graphCanvas(topic);
-  typesetMath($(".atlas"));
+ <ol class="edge-list">${atlas.edges.map(([a,b,why])=>`<li class="edge-row"><div>${atlasLink(a)}<span class="edge-direction" role="img" aria-label="нужно для">${icon("arrow",21)}</span>${atlasLink(b)}</div><p>${esc(why)}</p></li>`).join("")}</ol>
+ </details></section>`;
+  graphCanvas(topicId);
+  typesetMath($(".graph-list"));
 }
 function relationPanel(id, doc) {
   const brief = atlas.files?.brief ? atlas.folder + atlas.files.brief : "";
@@ -266,9 +268,6 @@ function relationPanel(id, doc) {
     ],
     ["Используется в", atlas.edges.filter((e) => e[0] === id).map((e) => e[1])],
   ];
-  const topic = atlas.topics.find((t) =>
-    t.edges.some(([a, b]) => b === id || a === id),
-  );
   return `<nav class="relation-panel" aria-label="Связи билета">${groups
     .filter(([, links]) => links.length)
     .map(
@@ -277,11 +276,11 @@ function relationPanel(id, doc) {
     )
     .join(
       "",
-    )}<a href="#map/${topic?.id || ""}" class="see-map">Карта зависимостей</a>${alternate}</nav>`;
+    )}<a href="#map" class="see-map">Карта зависимостей</a>${alternate}</nav>`;
 }
 function attachRelations(doc, targetId) {
   if (!atlas) return null;
-  if (!atlas.folder) {
+  if (!atlas.folder || !doc.path.startsWith(atlas.folder)) {
     const all = [...atlas.index.entries()].filter(([,n])=>n.doc.path===doc.path);
     if (!all.length) return null;
     const headings = [...document.querySelectorAll(".prose h2,.prose h3,.prose h4,.prose summary")];
