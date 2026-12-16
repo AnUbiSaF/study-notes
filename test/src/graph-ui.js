@@ -144,7 +144,8 @@ function graphCanvas(initialTopic) {
     if(!pointers.size){moved=false;down=true;suppress=0;}
     pointers.set(e.pointerId,local(e));
     if(pointers.size===2)moved=true;
-    if(!e.target.closest?.("[data-node],[data-cluster]"))frame.setPointerCapture(e.pointerId);
+    const target=e.target.closest?.("[data-node],[data-cluster]")||frame;
+    target.setPointerCapture(e.pointerId);
   };
   frame.onpointermove=e=>{
     if(!down||!pointers.has(e.pointerId))return;
@@ -157,10 +158,9 @@ function graphCanvas(initialTopic) {
     if(after[2]&&before[2])zoom(scale*after[2]/before[2],after[0],after[1]);else refresh();
   };
   const end=e=>{if(!pointers.delete(e.pointerId))return;if(moved)suppress=Date.now()+250;if(!pointers.size){down=false;frame.classList.remove("dragging");}};
-  frame.onpointerup=end;frame.onpointercancel=end;frame.onlostpointercapture=e=>{if(e.target===frame)end(e)};
+  frame.onpointerup=end;frame.onpointercancel=end;frame.onlostpointercapture=e=>{if(!frame.hasPointerCapture(e.pointerId))end(e)};
   frame.addEventListener("wheel",e=>{e.preventDefault();const [x,y]=local(e);zoom(scale*Math.exp(-e.deltaY*.0017),x,y);},{passive:false});
   frame.onkeydown=e=>{
-    if(e.key==="Escape"&&section.classList.contains("graph-fullscreen")){$(".graph-close").click();return;}
     if(e.target!==frame)return;
     const offset={ArrowLeft:[36,0],ArrowRight:[-36,0],ArrowUp:[0,36],ArrowDown:[0,-36]}[e.key];
     if(offset){e.preventDefault();tx+=offset[0];ty+=offset[1];refresh();}
@@ -173,12 +173,25 @@ function graphCanvas(initialTopic) {
   $("[data-zoom='reset']").onclick=()=>{topicInput.value="";selected="";fit();select("")};
   topicInput.onchange=()=>fit(bounds.get(topicInput.value));
   $(".graph-related").onchange=e=>frame.classList.toggle("show-related",e.target.checked);
-  for(const button of section.querySelectorAll("[data-fullscreen]")) button.onclick=()=>{
-    const full=section.classList.toggle("graph-fullscreen");
+  const openButton=section.querySelector(".graph-header [data-fullscreen]");
+  const closeButton=section.querySelector(".graph-close");
+  function setFullscreen(full) {
+    const oldWidth=frame.clientWidth, oldHeight=frame.clientHeight;
+    section.classList.toggle("graph-fullscreen",full);
     document.body.classList.toggle("map-expanded",full);
-    for(const b of section.querySelectorAll("[data-fullscreen]"))b.setAttribute("aria-expanded",String(full));
-    requestAnimationFrame(()=>fit(bounds.get(topicInput.value)));
-  };
+    for(const b of [openButton,closeButton])b.setAttribute("aria-expanded",String(full));
+    tx+=(frame.clientWidth-oldWidth)/2;
+    ty+=(frame.clientHeight-oldHeight)/2;
+    refresh();
+    (full?closeButton:openButton).focus({preventScroll:true});
+  }
+  openButton.onclick=()=>setFullscreen(true);
+  closeButton.onclick=()=>setFullscreen(false);
+  section.addEventListener("keydown",e=>{
+    if(e.key==="Escape"&&section.classList.contains("graph-fullscreen")&&!e.isComposing){
+      e.preventDefault();e.stopPropagation();setFullscreen(false);
+    }
+  });
   const find=$(".graph-search"), results=$(".graph-results");
   const norm=s=>s.toLocaleLowerCase("ru").replace(/ё/g,"е");
   find.oninput=()=>{const q=norm(find.value.trim()), found=q?nodes.filter(id=>norm(label(id)).includes(q)):[];results.innerHTML=q?(found.length?found.slice(0,8).map(id=>`<button type="button" data-find="${esc(id)}">${esc(label(id))}</button>`).join(""):"<small>Нет совпадений.</small>"):""};

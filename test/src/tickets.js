@@ -292,6 +292,8 @@ function attachRelations(doc, targetId) {
       const expected = (n.brief?.path===doc.path?n.briefHeading:n.heading)?.trim().replace(/\s+/g," ");
       const el = expected && (headings.find(h=>textOf(h)===expected) || headings.find(h=>textOf(h).includes(expected)));
       if (el) {
+        if (el.tagName === "SUMMARY" && el.parentElement?.matches("details.callout"))
+          el.parentElement.dataset.node = id;
         el.insertAdjacentHTML("afterend",relationPanel(id,doc));
         if (id===targetId) {
           const block=el.closest("details");

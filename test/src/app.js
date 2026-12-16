@@ -653,51 +653,83 @@ function displayDoc(path, targetId = "") {
     $("#mode").setAttribute("aria-pressed", String(on));
     updateBar();
   };
-  const headings = $$(".prose > h2,.prose > h3").filter((h) =>
+  const headings = $$(".prose > h2,.prose > h3,.prose > details[data-node] > summary").filter((h) =>
     h.textContent.trim(),
   );
   const nav = $(".outline");
   if (headings.length > 1) {
-    nav.innerHTML =
-      "<h3>На странице</h3>" +
-      headings
-        .map(
-          (h, i) =>
-            `<button data-index="${i}" class="${h.tagName === "H3" ? "sub" : ""}">${esc(h.textContent.replace(/^\d+(?:\.\d+)*[.)]?\s+/, "").replace(/\$/g, ""))}</button>`,
-        )
-        .join("");
-    nav.onclick = (e) => {
-      const b = e.target.closest("button");
-      if (b)
-        headings[Number(b.dataset.index)]?.scrollIntoView({
-          block: "start",
-          behavior: "smooth",
-        });
+    const titleOf = (h) => {
+      const text = h.textContent.trim().replace(/\$/g, "");
+      const id = h.closest("details[data-node]")?.dataset.node;
+      const position = id?.match(/^idx-([td])(\d+)$/);
+      return position ? (position[1] === "t" ? "Теорема " : "Определение ") + position[2] + " · " + text : text;
     };
-    const track = () => {
-      let idx = headings.findLastIndex(
-        (h) => h.getBoundingClientRect().top <= 112,
-      );
-      nav
-        .querySelectorAll("button")
-        .forEach((b, i) =>
-          b.classList.toggle("reading", i === Math.max(0, idx)),
-        );
+    const cleanKey = (value) => value.toLocaleLowerCase("ru").replace(/ё/g, "е").replace(/№/g, " ").trim();
+    const cardCount = headings.filter((h) => h.tagName === "SUMMARY").length;
+    const items = headings.map((h, i) => {
+      const isCard = h.tagName === "SUMMARY";
+      const label = isCard ? titleOf(h) : titleOf(h).replace(/^\d+(?:\.\d+)*[.)]?\s+/, "");
+      return `<button type="button" data-index="${i}" class="${h.tagName === "H3" ? "sub" : ""}">${esc(label)}</button>`;
+    }).join("");
+    const list = (name) => {
+      const filter = cardCount > 4
+        ? '<label class="reader-outline-filter"><span>Номер или название билета</span><input type="search" autocomplete="off"></label>'
+        : "";
+      return filter + `<div class="reader-outline-items" aria-label="${name}">${items}</div><p class="reader-outline-empty" hidden role="status">Ничего не найдено</p>`;
     };
+    nav.innerHTML = "<h3>На странице</h3>" + list("Разделы страницы");
     const mobile = document.createElement("details");
     mobile.className = "mobile-outline";
-    mobile.innerHTML =
-      "<summary>К разделу</summary>" +
-      Array.from(nav.querySelectorAll("button"))
-        .map((el) => el.outerHTML)
-        .join("");
-    mobile.onclick = (e) => {
-      if (e.target.closest("button")) {
-        mobile.open = false;
-        nav.onclick(e);
-      }
-    };
+    mobile.innerHTML = `<summary>${cardCount ? "К билету или разделу" : "К разделу"}</summary>` + list("Разделы страницы");
     $(".article-head").after(mobile);
+
+    for (const root of [nav, mobile]) {
+      const buttons = [...root.querySelectorAll("button[data-index]")];
+      const input = root.querySelector("input");
+      if (input) input.addEventListener("input", () => {
+        const query = cleanKey(input.value);
+        const terms = query.split(/\s+/).filter(Boolean);
+        let matching = 0;
+        buttons.forEach((button, i) => {
+          const label = cleanKey(titleOf(headings[i]));
+          const ticketNumber = label.match(/^(?:билет|теорема|определение)\s+(\d+)/)?.[1];
+          const numbers = ticketNumber ? [Number(ticketNumber)] : (label.match(/\d+/g) || []).map(Number);
+          const visible = terms.every((term) => /^\d+$/.test(term) ? numbers.includes(Number(term)) : label.includes(term));
+          button.hidden = !visible;
+          if (visible) matching++;
+        });
+        root.querySelector(".reader-outline-empty").hidden = matching > 0;
+      });
+      root.addEventListener("click", (e) => {
+        const button = e.target.closest("button[data-index]");
+        if (!button) return;
+        const heading = headings[Number(button.dataset.index)];
+        if (!heading) return;
+        const card = heading.closest("details[data-node]");
+        if (root === mobile) mobile.open = false;
+        if (card) {
+          const id = card.dataset.node;
+          const node = atlas?.index.get(id);
+          const brief = node?.brief?.path ?? (atlas?.files?.brief ? atlas.folder + atlas.files.brief : "");
+          const hash = "#ticket/" + encodeURIComponent(id) + (d.path === brief ? "/brief" : "");
+          if (node && location.hash !== hash) {
+            location.hash = hash;
+            return;
+          }
+          card.open = true;
+        }
+        heading.scrollIntoView({
+          block: "start",
+          behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+        });
+        if (!card && !heading.hasAttribute("tabindex")) heading.tabIndex = -1;
+        heading.focus({ preventScroll: true });
+      });
+    }
+    const track = () => {
+      const idx = Math.max(0, headings.findLastIndex((h) => h.getBoundingClientRect().top <= 112));
+      nav.querySelectorAll("button[data-index]").forEach((b, i) => b.classList.toggle("reading", i === idx));
+    };
     track();
     window.onscroll = track;
   } else document.querySelector(".reader").classList.add("no-outline");
