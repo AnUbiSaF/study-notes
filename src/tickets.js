@@ -260,6 +260,7 @@ function relationPanel(id, doc) {
   const alternate = node.brief || atlas.lookup.has(brief + "#" + node.title)
     ? `<a class="see-map" href="#ticket/${id}${brief === doc.path ? "" : "/brief"}">${brief === doc.path ? "Полное доказательство" : "Краткое доказательство"}</a>`
     : "";
+  const direct = "#ticket/" + encodeURIComponent(id) + (brief && brief === doc.path ? "/brief" : "");
   const groups = [
     ["Предпосылки", atlas.edges.filter((e) => e[1] === id).map((e) => e[0])],
     [
@@ -278,8 +279,37 @@ function relationPanel(id, doc) {
     )
     .join(
       "",
-    )}<a href="#map" class="see-map">Карта зависимостей</a>${alternate}</nav>`;
+    )}<a href="#map" class="see-map">Карта зависимостей</a>${alternate}<button type="button" class="ticket-copy-link" data-ticket-route="${esc(direct)}">Скопировать ссылку</button><span class="ticket-copy-status" role="status"></span></nav>`;
 }
+document.addEventListener("click", async (event) => {
+  const button = event.target.closest?.(".ticket-copy-link");
+  if (!button) return;
+  const panel = button.closest(".relation-panel");
+  const status = panel.querySelector(".ticket-copy-status");
+  let fallback = panel.querySelector(".ticket-copy-fallback");
+  const url = new URL(location.pathname, location.origin);
+  url.hash = button.dataset.ticketRoute;
+  try {
+    await navigator.clipboard.writeText(url.href);
+    if (!button.isConnected) return;
+    if (fallback) fallback.remove();
+    status.textContent = "Ссылка скопирована";
+  } catch {
+    if (!button.isConnected) return;
+    status.textContent = "Не удалось скопировать автоматически. Скопируй выделенную ссылку.";
+    if (!fallback) {
+      fallback = document.createElement("input");
+      fallback.className = "ticket-copy-fallback";
+      fallback.type = "url";
+      fallback.readOnly = true;
+      fallback.setAttribute("aria-label", "Прямая ссылка на этот билет");
+      status.after(fallback);
+    }
+    fallback.value = url.href;
+    fallback.focus();
+    fallback.select();
+  }
+});
 function attachRelations(doc, targetId) {
   if (!atlas) return null;
   if (!atlas.folder || !doc.path.startsWith(atlas.folder)) {

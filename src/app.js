@@ -791,6 +791,15 @@ function displayDoc(path, targetId = "") {
   else if (restore) window.scrollTo(0, restore);
   typesetMath($(".article"), go);
 }
+function decodeRoutePart(value) {
+  try { return value ? decodeURIComponent(value) : null; }
+  catch { return null; }
+}
+function missingStudyMaterial() {
+  document.title = "Материал недоступен · " + subject.title;
+  content.innerHTML = back(base + subject.id + "/", "К предмету") +
+    '<div class="empty"><h1>Материал недоступен</h1><p>Эта ссылка не ведёт к материалу в этом архиве.</p></div>';
+}
 function navigate() {
   clearTimeout(saveScrollTimer);
   window.onscroll = null;
@@ -812,10 +821,10 @@ function navigate() {
   } else if (h === "#map" || h.startsWith("#map/")) showAtlas(h.slice(5));
   else if (h.startsWith("#ticket/")) {
     const [, encodedId, version] = h.split("/");
-    const id = decodeURIComponent(encodedId);
+    const id = decodeRoutePart(encodedId);
     const node = atlas?.index.get(id);
     const brief = node?.brief?.path || (atlas?.files?.brief ? atlas.folder + atlas.files.brief : "");
-    if (!node) course();
+    if (!node) missingStudyMaterial();
     else
       displayDoc(
         version === "brief" && (node.brief || atlas.lookup.has(brief + "#" + node.title))
@@ -823,11 +832,17 @@ function navigate() {
           : node.doc.path,
         id,
       );
-  } else if (h.startsWith("#doc/")) displayDoc(decodeURIComponent(h.slice(5)));
-  else if (h.startsWith("#section/"))
-    categoryPage(decodeURIComponent(h.slice(9)));
-  else if (h.startsWith("#archive/"))
-    categoryPage("Архив", decodeURIComponent(h.slice(9)));
+  } else if (h.startsWith("#doc/")) {
+    const path = decodeRoutePart(h.slice(5));
+    if (path && map.has(path)) displayDoc(path);
+    else missingStudyMaterial();
+  }
+  else if (h.startsWith("#section/") || h.startsWith("#archive/")) {
+    const value = decodeRoutePart(h.slice(9));
+    if (value === null) missingStudyMaterial();
+    else if (h.startsWith("#archive/")) categoryPage("Архив", value);
+    else categoryPage(value);
+  }
   else course();
   updateBar();
 }
