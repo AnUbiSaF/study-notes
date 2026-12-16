@@ -89,7 +89,7 @@ function graphCanvas(initialTopic) {
   const nodesById=new Map([...plane.querySelectorAll("[data-node]")].map(el=>[el.dataset.node,el]));
   const saved=graphViewState.get(subject.id);
   let tx=0,ty=0,scale=1,selected="",moved=false,down=false,suppress=0;
-  let low=.1;
+  let low=.1, restoringFocus=false;
   const saveView=()=>graphViewState.set(subject.id,{
     tx,ty,scale,selected,topic:topicInput.value,
     showRelated:relatedInput.checked,query:find.value,resultsOpen:results.hasChildNodes()
@@ -135,8 +135,21 @@ function graphCanvas(initialTopic) {
     refresh();
   }
   for(const [id,el] of nodesById) {
-    el.onfocus=()=>select(id,el.matches(":focus-visible"));
-    el.addEventListener("click",e=>{if(Date.now()<suppress){e.preventDefault();e.stopPropagation();}else select(id);});
+    el.onfocus=()=>{if(!restoringFocus)select(id,el.matches(":focus-visible"));};
+    el.addEventListener("click",e=>{
+      if(Date.now()<suppress){e.preventDefault();e.stopPropagation();return;}
+      select(id);
+      // A fresh hash entry has no marker. Only the map entry that a keyboard
+      // user left for a ticket restores node focus during history traversal.
+      if(e.button===0&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey){
+        const keyboard=e.isTrusted&&e.detail===0;
+        if(keyboard||history.state?.atlasKeyboardReturn){
+          try {
+            history.replaceState({...history.state,atlasKeyboardReturn:keyboard?{subject:subject.id,id}:null},"");
+          } catch {}
+        }
+      }
+    });
   }
   for(const el of stage.querySelectorAll("[data-cluster]"))el.onclick=()=>{
     topicInput.value=el.dataset.cluster;fit(bounds.get(el.dataset.cluster));frame.focus({preventScroll:true});
@@ -270,6 +283,13 @@ function graphCanvas(initialTopic) {
     find.value=saved.query||"";
     if(saved.resultsOpen)renderFind();
     select(saved.selected||"");
+    const marker=history.state?.atlasKeyboardReturn;
+    const returnNode=marker?.subject===subject.id&&marker.id===selected?nodesById.get(marker.id):null;
+    if(returnNode&&returnNode.tabIndex>=0){
+      restoringFocus=true;
+      returnNode.focus({preventScroll:true});
+      restoringFocus=false;
+    }
   }
   else {topicInput.value=bounds.has(initialTopic)?initialTopic:"";fit(bounds.get(topicInput.value));}
 }
