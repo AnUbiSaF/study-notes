@@ -249,7 +249,12 @@ function showAtlas(topicId) {
  <p class="graph-key">А → Б: А нужно для понимания Б. Пунктир: по теме. <span class="graph-gold">◆</span> Экзамен: материал в карте экзамена; «Архив билетов»: в списке-ориентире.</p>
  <div class="graph-detail" aria-live="polite"></div>
  <details class="graph-list"><summary>Связи списком</summary>
+ <h2>Предпосылки</h2>
  <ol class="edge-list">${atlas.edges.map(([a,b,why])=>`<li class="edge-row"><div>${atlasLink(a)}<span class="edge-direction" role="img" aria-label="нужно для">${icon("arrow",21)}</span>${atlasLink(b)}</div><p>${esc(why)}</p></li>`).join("")}</ol>
+ ${atlas.related.length?`<section class="graph-list-related" hidden>
+ <h2>По теме</h2>
+ <ul class="edge-list">${atlas.related.map(([a,b,why])=>`<li class="edge-row"><div>${atlasLink(a)}<span class="edge-direction" aria-hidden="true">·</span>${atlasLink(b)}</div>${why?`<p>${esc(why)}</p>`:""}</li>`).join("")}</ul>
+ </section>`:""}
  </details></section>`;
   graphCanvas(topicId);
   typesetMath($(".graph-list"));
