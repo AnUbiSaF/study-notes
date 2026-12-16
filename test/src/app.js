@@ -737,11 +737,11 @@ function navigate() {
     const [, encodedId, version] = h.split("/");
     const id = decodeURIComponent(encodedId);
     const node = atlas?.index.get(id);
-    const brief = atlas?.files?.brief ? atlas.folder + atlas.files.brief : "";
+    const brief = node?.brief?.path || (atlas?.files?.brief ? atlas.folder + atlas.files.brief : "");
     if (!node) course();
     else
       displayDoc(
-        version === "brief" && atlas.lookup.has(brief + "#" + node.title)
+        version === "brief" && (node.brief || atlas.lookup.has(brief + "#" + node.title))
           ? brief
           : node.doc.path,
         id,

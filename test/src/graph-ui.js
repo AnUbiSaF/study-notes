@@ -8,7 +8,7 @@ function graphCanvas(initialTopic) {
   const related = atlas.related;
   const nodes = [...atlas.index.keys()];
   const known = typeof examGraphStatus === "undefined" ? {} : (examGraphStatus[subject.id] || {});
-  const exam = id => known[id];
+  const exam = id => atlas.index.get(id).exam || known[id];
   const title = id => atlas.index.get(id).title;
   const label = id => title(id).replace(/\$([^$]+)\$/g, "$1").replace(/\\mathbb\s*R/g,"ℝ").replace(/\\/g,"").replace(/--/g,"–");
   const member = new Map();
@@ -18,55 +18,69 @@ function graphCanvas(initialTopic) {
   const loose = nodes.filter(id=>!member.has(id));
   if(loose.length) groups.push({id:"other",label:"Прочие материалы",ids:loose});
   const positions=new Map(), bounds=new Map(), groupHtml=[];
-  const nw=218, nh=86, dx=239, dy=118, cols=nodes.length>18?2:1, outer=30, inner=22, head=58;
-  let width=0, height=outer;
-  for(let offset=0;offset<groups.length;offset+=cols){
-    let x=outer,rowHeight=0;
-    for(const g of groups.slice(offset,offset+cols)){
-      const members=new Set(g.ids);
-      const local=edges.filter(([a,b])=>members.has(a)&&members.has(b));
-      const level=new Map(g.ids.map(id=>[id,0]));
-      for(let pass=0;pass<g.ids.length;pass++){
-        let changed=false;
-        for(const [a,b] of local) if(level.get(b)<=level.get(a)){level.set(b,level.get(a)+1);changed=true;}
-        if(!changed)break;
-      }
-      const tiers=new Map();
-      for(const id of g.ids){const l=level.get(id);if(!tiers.has(l)) tiers.set(l,[]);tiers.get(l).push(id);}
-      let gy=height+head, maxColumns=1;
-      for(const [,row] of [...tiers].sort(([a],[b])=>a-b)){
-        for(let i=0;i<row.length;i+=3){
-          const line=row.slice(i,i+3);maxColumns=Math.max(maxColumns,line.length);
-          line.forEach((id,j)=>positions.set(id,[x+inner+j*dx,gy]));
-          gy+=dy;
-        }
-      }
-      const w=2*inner+(maxColumns-1)*dx+nw, h=gy-height-dy+nh+inner;
-      bounds.set(g.id,{x,y:height,w,h});
-      groupHtml.push(`<div class="graph-cluster" style="left:${x}px;top:${height}px;width:${w}px;height:${h}px"><b>${esc(g.label)}</b><small>${g.ids.length}</small></div>`);
-      x+=w+outer; rowHeight=Math.max(rowHeight,h);
+  const nw=238, dx=nw+28, gap=36, outer=30, inner=22, head=56;
+  const cols=groups.length>5?3:groups.length>2?2:1;
+  const widths=Array(cols).fill(0), serial=[];
+  const nodeSize = id => {
+    const canvas=document.createElement("canvas"), ctx=canvas.getContext("2d");
+    ctx.font="600 15px system-ui";
+    let lines=1,line="";
+    for(const word of label(id).split(/\s+/)){
+      const next=line?line+" "+word:word;
+      if(line&&ctx.measureText(next).width>nw-43){lines++;line=word;}else line=next;
     }
-    width=Math.max(width,x);height+=rowHeight+outer;
+    return Math.max(66,lines*20+31+(exam(id)?16:0)+(atlas.index.get(id).readiness==="placeholder"?14:0));
+  };
+  for (const [i,g] of groups.entries()){
+    const members=new Set(g.ids), local=edges.filter(([a,b])=>members.has(a)&&members.has(b));
+    const level=new Map(g.ids.map(id=>[id,0]));
+    for(let pass=0;pass<g.ids.length;pass++){
+      let changed=false;
+      for(const [a,b] of local) if(level.get(b)<=level.get(a)){level.set(b,level.get(a)+1);changed=true;}
+      if(!changed)break;
+    }
+    const tiers=new Map();
+    for(const id of g.ids){const rank=level.get(id);if(!tiers.has(rank))tiers.set(rank,[]);tiers.get(rank).push(id);}
+    const rows=[...tiers].sort(([a],[b])=>a-b).flatMap(([,ids])=>Array.from({length:Math.ceil(ids.length/3)},(_,j)=>ids.slice(j*3,j*3+3)));
+    const columns=Math.max(...rows.map(row=>row.length)), w=2*inner+(columns-1)*dx+nw, col=i%cols;
+    widths[col]=Math.max(widths[col],w);serial.push({g,rows,w,col});
   }
-
+  const offsets=widths.map((_,i)=>outer+widths.slice(0,i).reduce((a,b)=>a+b+outer,0));
+  const ys=Array(cols).fill(outer);
+  for(const {g,rows,w,col} of serial){
+    const x=offsets[col]+(widths[col]-w)/2, y=ys[col];
+    let ny=y+head;
+    for(const row of rows){
+      const size=row.map(nodeSize), rowH=Math.max(...size);
+      row.forEach((id,j)=>positions.set(id,[x+(w-nw-(row.length-1)*dx)/2+j*dx,ny,size[j]]));
+      ny+=rowH+gap;
+    }
+    const h=ny-y-gap+inner;
+    ys[col]=y+h+outer;bounds.set(g.id,{x,y,w,h});
+    const gold=g.ids.filter(exam).length;
+    groupHtml.push(`<div class="graph-cluster" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"><b>${esc(g.label)}</b><small>${g.ids.length}</small></div>
+    <button type="button" class="graph-summary" data-cluster="${esc(g.id)}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px" aria-label="Приблизить: ${esc(g.label)}"><span>${esc(g.label)}</span><small>${g.ids.length}${gold?` · <em>◆ ${gold}</em>`:""}</small></button>`);
+  }
+  const width=widths.reduce((sum,w)=>sum+w+outer,outer), height=Math.max(...ys);
   function path([a,b], isRelated) {
-    const [x,y]=positions.get(a),[u,v]=positions.get(b);
-    const same=member.get(a)===member.get(b), downward=v>=y+nh;
+    const [x,y,ah]=positions.get(a),[u,v,bh]=positions.get(b);
+    const same=member.get(a)===member.get(b), downward=v>=y+ah;
     let d;
     if(same&&downward) {
-      const m=(y+nh+v)/2;
-      d=`M${x+nw/2},${y+nh} C${x+nw/2},${m} ${u+nw/2},${m} ${u+nw/2},${v-3}`;
+      const m=(y+ah+v)/2;
+      d=`M${x+nw/2},${y+ah} C${x+nw/2},${m} ${u+nw/2},${m} ${u+nw/2},${v-3}`;
     } else {
       const right=u>=x, sx=right?x+nw:x, ex=right?u-3:u+nw+3, m=(sx+ex)/2;
-      d=`M${sx},${y+nh/2} C${m},${y+nh/2} ${m},${v+nh/2} ${ex},${v+nh/2}`;
+      d=`M${sx},${y+ah/2} C${m},${y+ah/2} ${m},${v+bh/2} ${ex},${v+bh/2}`;
     }
     return `<path data-a="${esc(a)}" data-b="${esc(b)}" class="${isRelated?"optional":""}" d="${d}" ${isRelated?"":'marker-end="url(#dependency-arrow)"'} />`;
   }
   stage.innerHTML = `<div class="graph-plane" style="width:${width}px;height:${height}px">${groupHtml.join("")}
     <svg aria-hidden="true" width="${width}" height="${height}"><defs><marker id="dependency-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker></defs>${related.map(e=>path(e,true)).join("")}${edges.map(e=>path(e,false)).join("")}</svg>
-    ${nodes.map(id=>{const [x,y]=positions.get(id), state=exam(id);
+    ${nodes.map(id=>{const [x,y,h]=positions.get(id), state=exam(id);
       const badge=state==="current"?"Экзамен":state==="reference"?"Архив билетов":"";
-      return `<a href="#ticket/${encodeURIComponent(id)}" data-node="${esc(id)}" ${state?`data-exam="${esc(state)}"`:""} style="left:${x}px;top:${y}px;width:${nw}px;height:${nh}px" title="${esc(label(id))}">${badge?`<small>◆ ${badge}</small>`:""}<span>${esc(label(id))}</span></a>`;
+      const pending=atlas.index.get(id).readiness==="placeholder";
+      return `<a href="#ticket/${encodeURIComponent(id)}" data-node="${esc(id)}" ${state?`data-exam="${esc(state)}"`:""} style="left:${x}px;top:${y}px;width:${nw}px;height:${h}px" title="${esc(label(id))}">${badge?`<small>◆ ${badge}</small>`:""}<span>${esc(label(id))}</span>${pending?'<small class="node-pending">Без ответа</small>':''}</a>`;
     }).join("")}</div>`;
   const plane=stage.firstElementChild, topicInput=$(".graph-topic");
   topicInput.innerHTML='<option value="">Вся карта</option>'+groups.map(g=>`<option value="${esc(g.id)}">${esc(g.label)}</option>`).join("");
@@ -76,6 +90,10 @@ function graphCanvas(initialTopic) {
   let low=.1;
   const refresh=()=>{
     plane.style.transform=`translate(${tx}px,${ty}px) scale(${scale})`;
+    const wide=scale<.49;
+    frame.classList.toggle("overview",wide);
+    for(const node of nodesById.values()) node.tabIndex=wide?-1:0;
+    plane.style.setProperty("--map-scale",scale);
     $(".graph-zoom").textContent=Math.round(scale*100)+"%";
     graphViewState.set(subject.id,{tx,ty,scale,selected,topic:topicInput.value});
   };
@@ -83,7 +101,13 @@ function graphCanvas(initialTopic) {
     const rect=frame.getBoundingClientRect();
     const s=Math.min((rect.width-28)/b.w,(rect.height-28)/b.h,1);
     low=Math.max(.035,Math.min(.15,s*.8));scale=Math.max(low,s);
-    tx=(rect.width-b.w*scale)/2-b.x*scale;ty=(rect.height-b.h*scale)/2-b.y*scale;
+    if(b.x>0){ 
+      scale=Math.max(.76,scale);
+      tx=Math.max(14,(rect.width-b.w*scale)/2)-b.x*scale;
+      ty=Math.max(14,(rect.height-b.h*scale)/2)-b.y*scale;
+    }else{
+      tx=(rect.width-b.w*scale)/2-b.x*scale;ty=rect.width<560?20:(rect.height-b.h*scale)/2-b.y*scale;
+    }
     refresh();
   }
   function zoom(next,x=frame.clientWidth/2,y=frame.clientHeight/2) {
@@ -101,13 +125,16 @@ function graphCanvas(initialTopic) {
     stage.querySelectorAll("path[data-a]").forEach(el=>el.classList.toggle("dim",!!id&&id!==el.dataset.a&&id!==el.dataset.b));
     const notes=edges.filter(e=>e.slice(0,2).includes(id)).map(([a,b,why])=>`<li><b>${esc(label(a))} → ${esc(label(b))}</b> ${esc(why)}</li>`);
     show.innerHTML=id?`<b>${esc(label(id))}</b> ${atlasLink(id,"Открыть материал")}${notes.length?"<ul>"+notes.join("")+"</ul>":""}`:"Для перемещения тяни карту. Нажми на узел, чтобы открыть его материал.";
-    if(center&&id){const [x,y]=positions.get(id);scale=Math.max(.78,scale);tx=frame.clientWidth/2-(x+nw/2)*scale;ty=frame.clientHeight/2-(y+nh/2)*scale;}
+    if(center&&id){const [x,y]=positions.get(id);scale=Math.max(.78,scale);tx=frame.clientWidth/2-(x+nw/2)*scale;ty=frame.clientHeight/2-(y+positions.get(id)[2]/2)*scale;}
     refresh();
   }
   for(const [id,el] of nodesById) {
     el.onfocus=()=>select(id,el.matches(":focus-visible"));
     el.addEventListener("click",e=>{if(Date.now()<suppress){e.preventDefault();e.stopPropagation();}else select(id);});
   }
+  for(const el of stage.querySelectorAll("[data-cluster]"))el.onclick=()=>{
+    topicInput.value=el.dataset.cluster;fit(bounds.get(el.dataset.cluster));frame.focus({preventScroll:true});
+  };
   frame.addEventListener("click",e=>{if(Date.now()<suppress){e.preventDefault();e.stopPropagation();}},true);
   const pointers=new Map();
   const metrics=()=>{const p=[...pointers.values()];return p.length===2?[(p[0][0]+p[1][0])/2,(p[0][1]+p[1][1])/2,Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1])]:p[0];};
@@ -117,7 +144,7 @@ function graphCanvas(initialTopic) {
     if(!pointers.size){moved=false;down=true;suppress=0;}
     pointers.set(e.pointerId,local(e));
     if(pointers.size===2)moved=true;
-    if(!e.target.closest?.("[data-node]"))frame.setPointerCapture(e.pointerId);
+    if(!e.target.closest?.("[data-node],[data-cluster]"))frame.setPointerCapture(e.pointerId);
   };
   frame.onpointermove=e=>{
     if(!down||!pointers.has(e.pointerId))return;
@@ -133,6 +160,7 @@ function graphCanvas(initialTopic) {
   frame.onpointerup=end;frame.onpointercancel=end;frame.onlostpointercapture=e=>{if(e.target===frame)end(e)};
   frame.addEventListener("wheel",e=>{e.preventDefault();const [x,y]=local(e);zoom(scale*Math.exp(-e.deltaY*.0017),x,y);},{passive:false});
   frame.onkeydown=e=>{
+    if(e.key==="Escape"&&section.classList.contains("graph-fullscreen")){$(".graph-close").click();return;}
     if(e.target!==frame)return;
     const offset={ArrowLeft:[36,0],ArrowRight:[-36,0],ArrowUp:[0,36],ArrowDown:[0,-36]}[e.key];
     if(offset){e.preventDefault();tx+=offset[0];ty+=offset[1];refresh();}
