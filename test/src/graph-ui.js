@@ -1,5 +1,6 @@
 /* One subject, one dependency canvas. World coordinates never depend on viewport. */
 const graphViewState = new Map();
+let graphResizeObserver;
 
 function graphCanvas(initialTopic) {
   const section = $(".atlas"), frame = $(".graph-frame"),
@@ -159,7 +160,14 @@ function graphCanvas(initialTopic) {
   };
   const end=e=>{if(!pointers.delete(e.pointerId))return;if(moved)suppress=Date.now()+250;if(!pointers.size){down=false;frame.classList.remove("dragging");}};
   frame.onpointerup=end;frame.onpointercancel=end;frame.onlostpointercapture=e=>{if(!frame.hasPointerCapture(e.pointerId))end(e)};
-  frame.addEventListener("wheel",e=>{e.preventDefault();const [x,y]=local(e);zoom(scale*Math.exp(-e.deltaY*.0017),x,y);},{passive:false});
+  frame.addEventListener("wheel",e=>{
+    // A normal wheel scroll must not trap the reader on the embedded map.
+    if(!section.classList.contains("graph-fullscreen")&&!e.ctrlKey&&!e.metaKey)return;
+    const delta=e.deltaMode===1?e.deltaY*16:e.deltaMode===2?e.deltaY*frame.clientHeight:e.deltaY;
+    if(!delta)return;
+    e.preventDefault();
+    const [x,y]=local(e);zoom(scale*Math.exp(-delta*.0017),x,y);
+  },{passive:false});
   frame.onkeydown=e=>{
     if(e.target!==frame)return;
     const offset={ArrowLeft:[36,0],ArrowRight:[-36,0],ArrowUp:[0,36],ArrowDown:[0,-36]}[e.key];
@@ -175,14 +183,24 @@ function graphCanvas(initialTopic) {
   $(".graph-related").onchange=e=>frame.classList.toggle("show-related",e.target.checked);
   const openButton=section.querySelector(".graph-header [data-fullscreen]");
   const closeButton=section.querySelector(".graph-close");
+  let viewportWidth=frame.clientWidth, viewportHeight=frame.clientHeight;
+  function syncViewport() {
+    const w=frame.clientWidth,h=frame.clientHeight;
+    if(!frame.isConnected||!w||!h||(w===viewportWidth&&h===viewportHeight))return;
+    tx+=(w-viewportWidth)/2;
+    ty+=(h-viewportHeight)/2;
+    viewportWidth=w;
+    viewportHeight=h;
+    refresh();
+  }
+  graphResizeObserver?.disconnect();
+  graphResizeObserver=new ResizeObserver(syncViewport);
+  graphResizeObserver.observe(frame);
   function setFullscreen(full) {
-    const oldWidth=frame.clientWidth, oldHeight=frame.clientHeight;
     section.classList.toggle("graph-fullscreen",full);
     document.body.classList.toggle("map-expanded",full);
     for(const b of [openButton,closeButton])b.setAttribute("aria-expanded",String(full));
-    tx+=(frame.clientWidth-oldWidth)/2;
-    ty+=(frame.clientHeight-oldHeight)/2;
-    refresh();
+    syncViewport();
     (full?closeButton:openButton).focus({preventScroll:true});
   }
   openButton.onclick=()=>setFullscreen(true);
