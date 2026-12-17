@@ -237,10 +237,60 @@ function showGraphUnavailable(isTicket = false) {
   content.innerHTML = back(sec(subject, "Справочник"), "К справочнику") +
     `<div class="empty"><h1>${title}</h1><p>Карта не загрузилась. Справочник и остальные материалы доступны.</p><button class="newest" type="button" onclick="location.reload()">Попробовать снова</button></div>`;
 }
+let graphUILoad, graphUIAttempt = 0;
+function loadGraphUI() {
+  if (!graphUILoad) {
+    const attempt = graphUIAttempt++;
+    const pending = new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      const url = new URL("src/graph-ui.js?v=night-theme-list-1216", base);
+      if (attempt) url.searchParams.set("retry", String(attempt));
+      script.src = url.href;
+      let done = false;
+      const finish = (ok, timedOut = false) => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        script.onload = script.onerror = null;
+        if (ok) resolve();
+        else {
+          script.remove();
+          reject({ timedOut });
+        }
+      };
+      const timer = setTimeout(() => finish(false, true), 12000);
+      script.onload = () => finish(typeof graphCanvas === "function");
+      script.onerror = () => finish(false);
+      document.head.append(script);
+    });
+    graphUILoad = pending;
+    pending.catch(({ timedOut }) => {
+      if (!timedOut && graphUILoad === pending) graphUILoad = undefined;
+    });
+  }
+  return graphUILoad;
+}
 function showAtlas(topicId) {
   if (graphDataUnavailable()) return showGraphUnavailable();
   if (!atlas) return course();
-  if (typeof graphCanvas !== "function") return showGraphUnavailable();
+  if (typeof graphCanvas !== "function") {
+    document.title = "Карта зависимостей · " + subject.title;
+    const hash = location.hash;
+    content.innerHTML = back(sec(subject, "Справочник"), "К справочнику") +
+      '<div class="empty graph-loading" role="status">Загружаем карту зависимостей…</div>';
+    const pending = content.querySelector(".graph-loading");
+    const stillHere = () => pending.isConnected && location.hash === hash;
+    loadGraphUI().then(() => {
+      if (stillHere()) showAtlas(topicId);
+    }, ({ timedOut }) => {
+      if (!stillHere()) return;
+      showGraphUnavailable();
+      const retry = content.querySelector("button.newest");
+      if (timedOut) retry.textContent = "Перезагрузить страницу";
+      else retry.onclick = () => showAtlas(topicId);
+    });
+    return;
+  }
   document.title = "Карта зависимостей · " + subject.title;
   content.innerHTML = `<section class="atlas atlas-world">
  ${back(sec(subject, "Справочник"), "К справочнику")}
