@@ -301,3 +301,6 @@ html,body{max-width:100%;overflow-x:hidden}
 .exam-ticket-prose mjx-container[display="true"] {
   font-size: calc(var(--exam-ticket-text-size) * 1.25) !important;
 }
+
+/* Non-collapsible lecture statements */
+.callout-block.theorem{background:#1b2926;border-left-color:#79aa95}
