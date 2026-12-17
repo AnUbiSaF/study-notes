@@ -2360,3 +2360,43 @@ html[data-theme="light"] .atlas-world .overview .graph-plane a[data-exam] {
     letter-spacing:-.02em;
   }
 }
+
+
+/* Keep captions within exam cards in the whole-map overview. */
+.atlas-world .graph-plane a > .graph-node-overview { display:none; }
+.atlas-world .overview-number .graph-plane a > .graph-node-overview {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:.28em;
+  position:absolute;
+  inset:0;
+  visibility:visible;
+  padding:0 .22em;
+  max-width:none;
+  color:var(--text);
+  font-size:clamp(20px,calc(10px / var(--map-scale,1)),84px);
+  line-height:1;
+  white-space:nowrap;
+}
+.graph-node-overview b {flex:none}
+.graph-node-overview i {flex:0 1 auto}
+.graph-node-overview i {display:none;min-width:0;overflow:hidden;text-overflow:ellipsis;font-style:normal}
+.overview-caption .graph-node-overview i {display:block}
+.overview-caption .overview-tall .graph-node-overview {flex-direction:column;gap:.13em}
+.overview-caption .overview-tall .graph-node-overview i {width:100%}
+.overview-number .graph-node-overview i:first-child {display:block}
+.atlas-world .overview-caption .graph-summary > .graph-summary-full {display:none}
+.atlas-world .overview-caption .graph-summary > .graph-summary-short {display:block}
+.atlas-world .graph-overview-hint {display:none;color:var(--text);font-size:.77rem}
+.atlas-world:has(.graph-frame.overview) .graph-overview-hint {display:block}
+
+.atlas-world .overview .graph-plane svg path[data-a][marker-end] {
+  stroke-width:calc(1.2px / var(--map-scale, 1));
+}
+/* Keep strict arrow shafts and heads visible over the dark overview panels. */
+html[data-theme="dark"] .atlas-world .overview .graph-plane svg path[data-a][marker-end]:not(.dim) {
+  stroke:#c1cbd6;
+  opacity:.9;
+}
+html[data-theme="dark"] .atlas-world .overview .graph-plane svg marker path {fill:#c1cbd6}
