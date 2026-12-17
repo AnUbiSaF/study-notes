@@ -94,10 +94,16 @@ function graphCanvas(initialTopic) {
     <svg aria-hidden="true" width="${width}" height="${height}"><defs><marker id="dependency-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker></defs>${related.map(e=>path(e,true)).join("")}${edges.map(e=>path(e,false)).join("")}</svg>
     ${nodes.map(id=>{const [x,y,h]=positions.get(id), state=exam(id);
       const badge=state==="current"?"Экзамен":state==="reference"?"Архив билетов":"";
-      const pending=atlas.index.get(id).readiness==="placeholder";
-      return `<a href="#ticket/${encodeURIComponent(id)}" data-node="${esc(id)}" ${state?`data-exam="${esc(state)}"`:""} style="left:${x}px;top:${y}px;width:${nw}px;height:${h}px" title="${esc(label(id))}">${badge?`<small>◆ ${badge}</small>`:""}<span>${esc(label(id))}</span>${pending?'<small class="node-pending">Без ответа</small>':''}</a>`;
+      const node=atlas.index.get(id);
+      const pending=node.readiness==="placeholder";
+      const overviewLabel=state && node.tablePosition
+        ? (node.kind==="t"?"Т":"О")+node.tablePosition : "";
+      const overviewTitle=label(id).replace(/^(?:Теорема|Определение)\s*[:.]?\s+/i,"") || label(id);
+      return `<a href="#ticket/${encodeURIComponent(id)}" data-node="${esc(id)}" ${state?`data-exam="${esc(state)}"`:""} style="left:${x}px;top:${y}px;width:${nw}px;height:${h}px" title="${esc(label(id))}">${subject.id==="matan"?`<span class="graph-node-overview" aria-hidden="true">${overviewLabel?`<b>${esc(overviewLabel)}</b>`:""}<i>${esc(overviewTitle)}</i></span>`:""}${badge?`<small>◆ ${badge}</small>`:""}<span>${esc(label(id))}</span>${pending?'<small class="node-pending">Без ответа</small>':''}</a>`;
     }).join("")}</div>`;
   const plane=stage.firstElementChild, topicInput=$(".graph-topic");
+  if(subject.id==="matan") section.querySelector(".graph-zoom-control")
+    .insertAdjacentHTML("afterend",'<small class="graph-overview-hint">Нажми на тему, чтобы приблизить</small>');
   const find=$(".graph-search"), results=$(".graph-results"), relatedInput=$(".graph-related");
   const graphList=section.querySelector(".graph-list");
   const relatedList=graphList.querySelector(".graph-list-related");
@@ -134,7 +140,12 @@ function graphCanvas(initialTopic) {
     plane.style.transform=`translate(${tx}px,${ty}px) scale(${scale})`;
     const wide=scale<.49;
     frame.classList.toggle("overview",wide);
-    for(const node of nodesById.values()) node.tabIndex=wide?-1:0;
+    frame.classList.toggle("overview-caption",wide && nw*scale >= 54);
+    frame.classList.toggle("overview-number",wide && nw*scale >= 44);
+    for(const [id,node] of nodesById) {
+      node.tabIndex=wide?-1:0;
+      if(subject.id==="matan") node.classList.toggle("overview-tall",wide && positions.get(id)[2]*scale >= 26);
+    }
     plane.style.setProperty("--map-scale",scale);
     $(".graph-zoom").textContent=Math.round(scale*100)+"%";
     saveView();

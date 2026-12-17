@@ -243,7 +243,7 @@ function loadGraphUI() {
     const attempt = graphUIAttempt++;
     const pending = new Promise((resolve, reject) => {
       const script = document.createElement("script");
-      const url = new URL("src/graph-ui.js?v=night-theme-list-1216", base);
+      const url = new URL("src/graph-ui.js?v=overview-labels-1217", base);
       if (attempt) url.searchParams.set("retry", String(attempt));
       script.src = url.href;
       let done = false;
