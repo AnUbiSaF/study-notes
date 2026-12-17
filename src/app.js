@@ -454,7 +454,7 @@ function favorites() {
 }
 function navSubjects(category = "") {
   const sections=cats(subject);
-  const listed=atlas && !sections.includes("Справочник") ? [...sections,"Справочник"] : sections;
+  const listed=(atlas || graphDataUnavailable()) && !sections.includes("Справочник") ? [...sections,"Справочник"] : sections;
   return `<nav class="sections" aria-label="Разделы предмета"><a href="${base + subject.id}/" ${!category ? 'aria-current="page"' : ""}>Обзор</a>${listed
     .map(
       (c) =>
@@ -511,7 +511,7 @@ function course() {
       .join("")}</div>`;
 }
 function categoryPage(c, prefix = "") {
-  if (!cats(subject).includes(c) && !(atlas && c==="Справочник")) {
+  if (!cats(subject).includes(c) && !((atlas || graphDataUnavailable()) && c==="Справочник")) {
     course();
     return;
   }
@@ -545,7 +545,7 @@ function categoryPage(c, prefix = "") {
   content.innerHTML =
     subjectHead(c) +
     `<section class="doc-list">${prefix ? back(goUp, "На уровень выше") : ""}<div class="section-title"><h2>${esc(heading)}</h2>${!prefix ? saveBtn(null, c) : ""}</div>${notice ? `<p class="notice">${esc(notice)}</p>` : ""}
- ${atlas && (atlas.section===c || c==="Справочник") && !prefix ? atlasShortcut() : ""}
+ ${(atlas?.section===c || c==="Справочник") && !prefix ? atlasShortcut() : ""}
  ${Array.from(folders)
    .map(
      (folder) =>
@@ -837,7 +837,8 @@ function navigate() {
     const id = decodeRoutePart(encodedId);
     const node = atlas?.index.get(id);
     const brief = node?.brief?.path || (atlas?.files?.brief ? atlas.folder + atlas.files.brief : "");
-    if (!node) missingStudyMaterial();
+    if (!node && id && graphDataUnavailable()) showGraphUnavailable(true);
+    else if (!node) missingStudyMaterial();
     else
       displayDoc(
         version === "brief" && (node.brief || atlas.lookup.has(brief + "#" + node.title))

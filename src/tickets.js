@@ -169,8 +169,12 @@ function withSupport(atlas, course) {
   }
   return atlas;
 }
+function graphDataUnavailable() {
+  return typeof extraTicketMaps === "undefined";
+}
 function atlasFor(course) {
-  const extra = course?.id==="matan" && typeof fullMathGraph!=="undefined" ? fullMathGraph : extraTicketMaps[course?.id];
+  const extra = course?.id==="matan" && typeof fullMathGraph!=="undefined"
+    ? fullMathGraph : graphDataUnavailable() ? undefined : extraTicketMaps[course?.id];
   if (extra) {
     const index = new Map(), lookup = new Map();
     for (const [id, node] of Object.entries(extra.nodes)) {
@@ -223,11 +227,18 @@ function atlasLink(id, label) {
     : "";
 }
 function atlasShortcut() {
-  return atlas
+  return atlas || graphDataUnavailable()
     ? `<a class="map-entry" href="#map">${icon("stack", 20)}<span><b>Карта зависимостей</b><small>Темы, предпосылки и связанные материалы</small></span></a>`
     : "";
 }
+function showGraphUnavailable(isTicket = false) {
+  const title = isTicket ? "Не удалось открыть билет по этой ссылке" : "Карта зависимостей недоступна";
+  document.title = title + " · " + subject.title;
+  content.innerHTML = back(sec(subject, "Справочник"), "К справочнику") +
+    `<div class="empty"><h1>${title}</h1><p>Данные карты не загрузились. Справочник и остальные материалы доступны.</p><button class="newest" type="button" onclick="location.reload()">Попробовать снова</button></div>`;
+}
 function showAtlas(topicId) {
+  if (graphDataUnavailable()) return showGraphUnavailable();
   if (!atlas) return course();
   document.title = "Карта зависимостей · " + subject.title;
   content.innerHTML = `<section class="atlas atlas-world">
