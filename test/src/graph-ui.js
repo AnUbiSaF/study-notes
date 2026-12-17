@@ -112,6 +112,31 @@ function graphCanvas(initialTopic) {
     if(relatedList)relatedList.hidden=!relatedInput.checked;
   };
   const listLinks=[...graphList.querySelectorAll(".edge-row a[href]")];
+  const firstTopicLink=new Map();
+  for(const row of graphList.querySelectorAll("ol.edge-list > .edge-row")){
+    const [from,to]=row.querySelectorAll("a[data-ticket]");
+    const group=member.get(from?.dataset.ticket);
+    if(group&&group===member.get(to?.dataset.ticket)&&!firstTopicLink.has(group))
+      firstTopicLink.set(group,from);
+  }
+  const topicListButton=document.createElement("button");
+  topicListButton.type="button";
+  topicListButton.className="graph-expand";
+  topicListButton.style.gridColumn="1 / -1";
+  topicListButton.textContent="К связям темы в списке";
+  topicListButton.hidden=true;
+  graphList.id="graph-dependency-list";
+  topicListButton.setAttribute("aria-controls",graphList.id);
+  topicInput.closest(".graph-topic-label").after(topicListButton);
+  topicListButton.onclick=()=>{
+    const link=firstTopicLink.get(topicInput.value);
+    if(!link)return;
+    graphList.open=true;
+    saveView();
+    link.focus({preventScroll:true});
+    link.scrollIntoView({block:"center"});
+  };
+
   const searchAction=document.createElement("div");
   searchAction.className="graph-search-action";
   searchAction.setAttribute("aria-live","polite");
@@ -148,6 +173,8 @@ function graphCanvas(initialTopic) {
     }
     plane.style.setProperty("--map-scale",scale);
     $(".graph-zoom").textContent=Math.round(scale*100)+"%";
+    topicListButton.hidden=window.innerWidth>650||
+      section.classList.contains("graph-fullscreen")||!firstTopicLink.has(topicInput.value);
     saveView();
   };
   function fit(b={x:0,y:0,w:width,h:height}) {
@@ -182,14 +209,13 @@ function graphCanvas(initialTopic) {
     if(center&&id){const [x,y]=positions.get(id);scale=Math.max(.78,scale);tx=frame.clientWidth/2-(x+nw/2)*scale;ty=frame.clientHeight/2-(y+positions.get(id)[2]/2)*scale;}
     refresh();
   }
-  function rememberKeyboardReturn(e,focusTarget) {
-    // A fresh hash entry has no marker. Only the map entry that a keyboard
-    // user left for a ticket restores focus during history traversal.
+  function rememberKeyboardReturn(e,focusTarget,restorePointer=false) {
+    // Keyboard use and explicit narrow topic-list navigation restore the origin.
     if(e.button===0&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey){
-      const keyboard=e.isTrusted&&e.detail===0;
-      if(keyboard||history.state?.atlasKeyboardReturn){
+      const restore=e.isTrusted&&(e.detail===0||restorePointer);
+      if(restore||history.state?.atlasKeyboardReturn){
         try {
-          history.replaceState({...history.state,atlasKeyboardReturn:keyboard?{subject:subject.id,...focusTarget}:null},"");
+          history.replaceState({...history.state,atlasKeyboardReturn:restore?{subject:subject.id,...focusTarget}:null},"");
         } catch {}
       }
     }
@@ -208,7 +234,10 @@ function graphCanvas(initialTopic) {
     const listIndex=listLinks.indexOf(link);
     if(listIndex===-1)return;
     saveView();
-    rememberKeyboardReturn(e,{listIndex,href:link.getAttribute("href")});
+    const pair=[...link.closest(".edge-row").querySelectorAll("a[data-ticket]")];
+    const topicPointer=!topicListButton.hidden&&pair.length===2&&
+      pair.every(a=>member.get(a.dataset.ticket)===topicInput.value);
+    rememberKeyboardReturn(e,{listIndex,href:link.getAttribute("href")},topicPointer);
   });
   for(const el of stage.querySelectorAll("[data-cluster]"))el.onclick=()=>{
     topicInput.value=el.dataset.cluster;fit(bounds.get(el.dataset.cluster));frame.focus({preventScroll:true});
