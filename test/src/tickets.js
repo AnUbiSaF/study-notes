@@ -270,7 +270,7 @@ function loadGraphUI() {
   }
   return graphUILoad;
 }
-function showAtlas(topicId) {
+function showAtlas(topicId, keyboardRetry = false) {
   if (graphDataUnavailable()) return showGraphUnavailable();
   if (!atlas) return course();
   if (typeof graphCanvas !== "function") {
@@ -281,13 +281,14 @@ function showAtlas(topicId) {
     const pending = content.querySelector(".graph-loading");
     const stillHere = () => pending.isConnected && location.hash === hash;
     loadGraphUI().then(() => {
-      if (stillHere()) showAtlas(topicId);
+      if (stillHere()) showAtlas(topicId, keyboardRetry);
     }, ({ timedOut }) => {
       if (!stillHere()) return;
       showGraphUnavailable();
       const retry = content.querySelector("button.newest");
       if (timedOut) retry.textContent = "Перезагрузить страницу";
-      else retry.onclick = () => showAtlas(topicId);
+      else retry.onclick = (event) => showAtlas(topicId, event.detail === 0);
+      if (keyboardRetry) retry.focus();
     });
     return;
   }
@@ -319,6 +320,7 @@ function showAtlas(topicId) {
  </section>`:""}
  </details></section>`;
   graphCanvas(topicId);
+  if (keyboardRetry) content.querySelector(".graph-header button[data-fullscreen]").focus();
   typesetMath($(".graph-list"));
 }
 function relationPanel(id, doc, cardBody) {
