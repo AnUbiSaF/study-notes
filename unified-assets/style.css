@@ -306,3 +306,8 @@ html,body{max-width:100%;overflow-x:hidden}
 .callout-block.theorem{background:#1b2926;border-left-color:#79aa95}
 
 .tile.tile-latest{border-color:#657d51}.latest-lecture-badge{align-self:flex-start;display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:20px;background:#293724;color:#c5e292;font:600 11px var(--sans, sans-serif);line-height:1.3}
+
+/* Align card metadata without shifting the title. */
+.tile-meta{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;width:100%;min-height:20px}
+.tile-meta small{white-space:nowrap}
+.tile-meta .latest-lecture-badge{align-self:center;white-space:nowrap;font-size:10px;padding:3px 7px}
