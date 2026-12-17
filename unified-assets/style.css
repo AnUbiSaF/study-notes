@@ -304,3 +304,5 @@ html,body{max-width:100%;overflow-x:hidden}
 
 /* Non-collapsible lecture statements */
 .callout-block.theorem{background:#1b2926;border-left-color:#79aa95}
+
+.tile.tile-latest{border-color:#657d51}.latest-lecture-badge{align-self:flex-start;display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:20px;background:#293724;color:#c5e292;font:600 11px var(--sans, sans-serif);line-height:1.3}
