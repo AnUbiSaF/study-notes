@@ -235,11 +235,12 @@ function showGraphUnavailable(isTicket = false) {
   const title = isTicket ? "Не удалось открыть билет по этой ссылке" : "Карта зависимостей недоступна";
   document.title = title + " · " + subject.title;
   content.innerHTML = back(sec(subject, "Справочник"), "К справочнику") +
-    `<div class="empty"><h1>${title}</h1><p>Данные карты не загрузились. Справочник и остальные материалы доступны.</p><button class="newest" type="button" onclick="location.reload()">Попробовать снова</button></div>`;
+    `<div class="empty"><h1>${title}</h1><p>Карта не загрузилась. Справочник и остальные материалы доступны.</p><button class="newest" type="button" onclick="location.reload()">Попробовать снова</button></div>`;
 }
 function showAtlas(topicId) {
   if (graphDataUnavailable()) return showGraphUnavailable();
   if (!atlas) return course();
+  if (typeof graphCanvas !== "function") return showGraphUnavailable();
   document.title = "Карта зависимостей · " + subject.title;
   content.innerHTML = `<section class="atlas atlas-world">
  ${back(sec(subject, "Справочник"), "К справочнику")}
