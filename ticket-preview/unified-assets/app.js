@@ -243,6 +243,22 @@ function decorateTicketPreview(d){
  if(subject.id!=='cpp'||!d.path.startsWith('Билеты C++/'))return;
  const prose=content.querySelector('.prose');if(!prose)return;
  content.classList.add('ticket-preview');
+ // Highlight existing definitions and examples in the reading view.
+ Array.from(prose.querySelectorAll(':scope > p')).forEach(p=>{
+  const text=p.textContent.trim();
+  if(/^[^.!?\n]{2,65} — (?:пользовательский|конкретный|объединение|специальная|наличие|вызов)/i.test(text)){
+   const box=document.createElement('aside');box.className='ticket-note ticket-definition';
+   const label=document.createElement('b');label.textContent='Определение';p.before(box);box.append(label,p);
+  }else if(/^Пример:?$/i.test(text)){
+   const box=document.createElement('aside');box.className='ticket-note ticket-example';
+   const label=document.createElement('b');label.textContent='Пример';p.before(box);p.remove();box.append(label);
+   const next=box.nextElementSibling;if(next&&next.matches('pre'))box.append(next);
+  }else if(/^Особенности:?$/i.test(text)){
+   const box=document.createElement('aside');box.className='ticket-note ticket-important';
+   const label=document.createElement('b');label.textContent='Особенности';p.before(box);p.remove();box.append(label);
+   const next=box.nextElementSibling;if(next&&next.matches('ul,ol'))box.append(next);
+  }
+ });
  const headings=Array.from(prose.querySelectorAll('h2'));
  if(headings.length){
   const nav=document.createElement('nav');nav.className='ticket-outline';nav.setAttribute('aria-label','Разделы билета');
