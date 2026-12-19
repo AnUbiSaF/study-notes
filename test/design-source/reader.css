@@ -95,3 +95,11 @@ body[data-subject=algebra] .study-reading details[data-study-card][open]>.callou
 body[data-subject=algebra] .study-reading details[data-study-card]>.callout-body>p{
  max-inline-size:72ch;
 }
+
+/* One inline formatting context within the existing native summary. */
+body[data-subject=matan] .study-reading .exam-ticket-prose .reading-math-title{
+ min-inline-size:0;overflow-wrap:anywhere;
+}
+body[data-subject=matan] .study-reading .exam-ticket-prose .reading-math-title mjx-container{
+ vertical-align:baseline;
+}
