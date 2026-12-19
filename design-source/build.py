@@ -48,7 +48,7 @@ app.write_text(runtime)
 for p in dest.glob('**/index.html'):
  s=p.read_text()
  if 'unified-assets/app.js?' in s:
-  s=re.sub(r'(unified-assets/(?:app.js|style.css)\?v=)[^"]+',r'\g<1>20261219pairs',s)
+  s=re.sub(r'(unified-assets/(?:app.js|style.css)\?v=)[^"]+',r'\g<1>20261219list',s)
 
   p.write_text(s)
 for p in (dest/'unified-data').glob('*.json'):
