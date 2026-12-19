@@ -44,11 +44,27 @@ runtime=runtime.replace(old,"if(h.indexOf('#doc/')===0){const route=h.slice(5).s
 old="content.querySelectorAll('a[href^=\"#doc/\"]').forEach(function(a){a.onclick"
 assert runtime.count(old)==1
 runtime=runtime.replace(old,"content.querySelectorAll('a[href^=\"#doc/\"]:not(.reading-card-version):not(.reading-version-tabs a)').forEach(function(a){a.onclick")
+first=runtime.index(" var active=manifest.filter",runtime.index("function renderPortal"))
+feed=runtime.index(" var feed=updates.length",first)
+content=runtime.index(" content.innerHTML=",feed)
+stop=runtime.index(" wireSavedRemovals(content,renderPortal);",content)
+runtime=runtime[:first]+" var active=manifest.filter(s=>s.status!=='completed'),completed=manifest.filter(s=>s.status==='completed');\n"+runtime[feed:content]+" content.innerHTML=renderSemesterPortal(active,completed,feed);\n"+runtime[stop:]
+start=runtime.index(" var lectureCount=visible.filter",runtime.index("function home(){"))
+stop=runtime.index("\n}\nfunction favoritesPage",start)
+runtime=runtime[:start]+" content.innerHTML=renderSemesterSubject(subject,visible);"+runtime[stop:]
+# Portal returns before subject-only helper declarations; helpers here must initialize first.
+old="function renderPortal(){"
+assert runtime.count(old)==1
+source=(out/'reader.js').read_text()
+helper,reader=source.split("const outlineQueryByDoc=",1)
+runtime=runtime.replace(old,helper+"\n"+old)
+assert runtime.count(source)==1
+runtime=runtime.replace(source,"const outlineQueryByDoc="+reader,1)
 app.write_text(runtime)
 for p in dest.glob('**/index.html'):
  s=p.read_text()
  if 'unified-assets/app.js?' in s:
-  s=re.sub(r'(unified-assets/(?:app.js|style.css)\?v=)[^"]+',r'\g<1>20261219list',s)
+  s=re.sub(r'(unified-assets/(?:app.js|style.css)\?v=)[^"]+',r'\g<1>20261219index',s)
 
   p.write_text(s)
 for p in (dest/'unified-data').glob('*.json'):
