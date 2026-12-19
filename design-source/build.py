@@ -50,6 +50,8 @@ for p in dest.glob('**/index.html'):
  if 'unified-assets/app.js?' in s:
   s=re.sub(r'(unified-assets/(?:app.js|style.css)\?v=)[^"]+',r'\g<1>20261219rollback',s)
 
+  if p.parent.name in {'matan','algebra'}:
+   s=s.replace('style.css?v=20261219rollback','style.css?v=20261219readability')
   p.write_text(s)
 for p in (dest/'unified-data').glob('*.json'):
  d=json.loads(p.read_bytes())
