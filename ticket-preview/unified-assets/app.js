@@ -247,8 +247,11 @@ function decorateTicketPreview(d){
  Array.from(prose.querySelectorAll(':scope > p')).forEach(p=>{
   const text=p.textContent.trim();
   if(/^[^.!?\n]{2,65} — (?:пользовательский|конкретный|объединение|специальная|наличие|вызов)/i.test(text)){
-   const box=document.createElement('aside');box.className='ticket-note ticket-definition';
-   const label=document.createElement('b');label.textContent='Определение';p.before(box);box.append(label,p);
+   p.classList.add('ticket-definition-line');
+   if(!p.querySelector('strong')){
+    const match=p.textContent.match(/^(.{2,65}?) — /);
+    if(match&&p.firstChild?.nodeType===Node.TEXT_NODE&&p.firstChild.textContent.startsWith(match[1])){const range=document.createRange();range.setStart(p.firstChild,0);range.setEnd(p.firstChild,match[1].length);const term=document.createElement('strong');range.surroundContents(term)}
+   }
   }else if(/^Пример:?$/i.test(text)){
    const box=document.createElement('aside');box.className='ticket-note ticket-example';
    const label=document.createElement('b');label.textContent='Пример';p.before(box);p.remove();box.append(label);
