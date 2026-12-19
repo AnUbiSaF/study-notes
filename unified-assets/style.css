@@ -311,3 +311,16 @@ html,body{max-width:100%;overflow-x:hidden}
 .tile-meta{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;width:100%;min-height:20px}
 .tile-meta small{white-space:nowrap}
 .tile-meta .latest-lecture-badge{align-self:center;white-space:nowrap;font-size:10px;padding:3px 7px}
+
+.exam-cpp{--exam-accent:#83c9c4}
+.cpp-ticket-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.cpp-ticket-card{background:linear-gradient(145deg,#17232b,#151c25);border:1px solid #354650;border-radius:16px;padding:22px;display:flex;flex-direction:column;min-width:0;min-height:170px}
+.cpp-ticket-meta,.cpp-ticket-actions,.cpp-version-switch{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cpp-ticket-meta{justify-content:space-between;font:11px var(--mono);color:#a5b7c5}
+.cpp-ready{color:#a5dfb3;background:#213b30;border-radius:20px;padding:4px 9px}
+.cpp-ticket-card h3{font-size:20px;line-height:1.35;margin:19px 0}
+.cpp-ticket-actions{margin-top:auto}
+.cpp-ticket-actions button,.cpp-version-switch button{border:1px solid #394957;background:#202d37;color:#d9e7ed;border-radius:9px;padding:8px 11px;font:600 12px var(--sans);cursor:pointer}
+.cpp-ticket-actions button:hover,.cpp-version-switch button[aria-pressed=true]{border-color:#83c9c4;color:#a8e1db;background:#203b3b}
+.cpp-version-switch{margin:12px 0}
+@media(max-width:660px){.cpp-ticket-grid{grid-template-columns:1fr}.cpp-ticket-card{padding:16px}}
