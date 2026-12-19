@@ -324,3 +324,11 @@ html,body{max-width:100%;overflow-x:hidden}
 .cpp-ticket-actions button:hover,.cpp-version-switch button[aria-pressed=true]{border-color:#83c9c4;color:#a8e1db;background:#203b3b}
 .cpp-version-switch{margin:12px 0}
 @media(max-width:660px){.cpp-ticket-grid{grid-template-columns:1fr}.cpp-ticket-card{padding:16px}}
+
+.cpp-version-tabs{display:flex;gap:6px;border-bottom:1px solid #34424e;margin:0 0 20px;padding-bottom:10px}
+.cpp-version-tabs button{border:1px solid transparent;background:transparent;color:#aab8c5;border-radius:9px;padding:8px 14px;font:600 14px var(--sans);cursor:pointer}
+.cpp-version-tabs button[aria-pressed=true]{background:#203b3b;border-color:#629b96;color:#b5e5de}
+.cpp-version-tabs small{margin-left:5px;color:inherit;opacity:.75}
+button.cpp-ticket-card{text-align:left;color:var(--ink);cursor:pointer;width:100%}
+button.cpp-ticket-card:hover{border-color:#83c9c4}
+.cpp-ticket-open{margin-top:auto;align-self:flex-end;color:#a8d7ce;font:11px var(--mono)}
