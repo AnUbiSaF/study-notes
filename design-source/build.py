@@ -52,6 +52,8 @@ for p in dest.glob('**/index.html'):
 
   if p.parent.name in {'matan','algebra'}:
    s=s.replace('style.css?v=20261219rollback','style.css?v=20261219readability')
+  if p.parent.name=='matan':
+   s=s.replace('app.js?v=20261219rollback','app.js?v=20261219inline').replace('style.css?v=20261219readability','style.css?v=20261219inline')
   p.write_text(s)
 for p in (dest/'unified-data').glob('*.json'):
  d=json.loads(p.read_bytes())

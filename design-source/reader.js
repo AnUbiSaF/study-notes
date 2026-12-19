@@ -93,6 +93,13 @@ function mountStudyReading(d){
  if(!prose)return;
  article.classList.add('study-reading');
  mountPairedTicketNavigation(d,article,prose);
+ if(subject.id==='matan' && prose.classList.contains('exam-ticket-prose')){
+  for(const title of prose.querySelectorAll(':scope > details.callout > summary')){
+   if(!/\$|\\\(/.test(title.textContent))continue;
+   const inline=document.createElement('span');inline.className='reading-math-title';
+   inline.append(...title.childNodes);title.append(inline);
+  }
+ }
  if(subject.id==='cpp' && content.classList.contains('ticket-preview')){
   if(prose.firstElementChild?.matches('h1'))prose.firstElementChild.classList.add('reading-repeated-title');
   const nav=article.querySelector('.ticket-outline');
