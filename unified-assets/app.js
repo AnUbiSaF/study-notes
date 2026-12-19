@@ -246,12 +246,9 @@ function decorateTicketPreview(d){
  // Highlight existing definitions and examples in the reading view.
  Array.from(prose.querySelectorAll(':scope > p')).forEach(p=>{
   const text=p.textContent.trim();
-  if(/^[\p{L}\p{N}][^.!?\n]{1,64} — \S/u.test(text)){
+  const first=p.firstElementChild;
+  if(first?.tagName==='STRONG'&&p.firstChild===first&&/^\s*—\s/.test(first.nextSibling?.textContent||'')){
    p.classList.add('ticket-definition-line');
-   if(!p.querySelector('strong')){
-    const match=p.textContent.match(/^(.{2,65}?) — /);
-    if(match&&p.firstChild?.nodeType===Node.TEXT_NODE&&p.firstChild.textContent.startsWith(match[1])){const range=document.createRange();range.setStart(p.firstChild,0);range.setEnd(p.firstChild,match[1].length);const term=document.createElement('strong');range.surroundContents(term)}
-   }
   }else if(/^Пример:?$/i.test(text)){
    const box=document.createElement('aside');box.className='ticket-note ticket-example';
    const label=document.createElement('b');label.textContent='Пример';p.before(box);p.remove();box.append(label);
