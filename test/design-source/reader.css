@@ -56,3 +56,42 @@
 .reading-list-status:empty{display:none}
 .reading-outline-list button[hidden]{display:none}
 .study-reading .reading-list-return{display:inline-flex;align-items:center;margin:0 8px 12px 0}
+
+/* Ticket typography only: match the approved C++ reader, not the site shell. */
+body[data-subject=matan] .study-reading .exam-ticket-prose{
+ --exam-ticket-text-size:16px;
+}
+body[data-subject=matan] .study-reading .exam-ticket-prose details.callout[open]>.callout-body{
+ padding:clamp(10px,1.5vw,19px);
+ line-height:1.75;
+}
+body[data-subject=matan] .study-reading .exam-ticket-prose :is(.exam-stage,.callout-block){
+ padding:clamp(9px,1.4vw,16px);
+}
+body[data-subject=matan] .study-reading .exam-ticket-prose :is(.exam-stage,.callout-block) > :is(p,ul,ol):not(:has(mjx-container[display=true],.katex-display,img,svg)){
+ max-inline-size:76ch;
+}
+body[data-subject=matan] .study-reading .exam-ticket-prose :is(.exam-stage,.callout-block).exam-stage-statement{
+ border-color:#3b5365;border-inline-start:3px solid #86b4d2;background:#20313e;
+}
+body[data-subject=matan] .study-reading .exam-ticket-prose :is(.exam-stage,.callout-block).exam-stage-proof{
+ border-color:#344655;border-inline-start:2px solid #678298;background:#17222c;
+}
+body[data-subject=matan] .study-reading .exam-ticket-prose .exam-stage-statement :is(.exam-stage-title,.callout-block-title){
+ color:#b0d7ef;
+}
+body[data-subject=matan] .study-reading .exam-ticket-prose mjx-container:not([display=true]){
+ font-size:16px!important;
+}
+body[data-subject=matan] .study-reading .exam-ticket-prose mjx-container[display=true]{
+ font-size:clamp(16.25px,1.3vw,17.5px)!important;
+}
+body[data-subject=algebra] .study-reading details[data-study-card]>summary{
+ min-height:44px;font-size:15px;line-height:1.45;
+}
+body[data-subject=algebra] .study-reading details[data-study-card][open]>.callout-body{
+ padding:clamp(11px,1.6vw,19px);font-size:16px;line-height:1.7;
+}
+body[data-subject=algebra] .study-reading details[data-study-card]>.callout-body>p{
+ max-inline-size:72ch;
+}
