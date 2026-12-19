@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="420" viewBox="0 0 440 420">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#94a3b8"/></marker></defs>
+<g stroke="#64748b" stroke-width="1" opacity=".23"><path d="M58 26V384 M36 43H404"/><path d="M112 26V384 M36 97H404"/><path d="M166 26V384 M36 151H404"/><path d="M220 26V384 M36 205H404"/><path d="M274 26V384 M36 259H404"/><path d="M328 26V384 M36 313H404"/><path d="M382 26V384 M36 367H404"/></g><g stroke="#94a3b8" stroke-width="1.3" marker-end="url(#arrow)"><path d="M30 205H410"/><path d="M220 390V16"/></g>
+<path d="M220 43L382 205L220 367L58 205Z" fill="#60a5fa" fill-opacity=".06" stroke="#60a5fa" stroke-width="2.3"/>
+<ellipse cx="220" cy="205" rx="132.2724461" ry="93.5307436" fill="#e9ad67" fill-opacity=".10" stroke="#e9ad67" stroke-width="2.6"/>
+<g fill="#e9ad67" stroke="#293241" stroke-width=".7"><circle cx="328" cy="151" r="4"/><circle cx="112" cy="151" r="4"/><circle cx="328" cy="259" r="4"/><circle cx="112" cy="259" r="4"/></g>
+<g font-family="Arial,sans-serif" font-size="14" fill="#94a3b8"><text x="414" y="222">x</text><text x="231" y="19">y</text><text x="228" y="222">O</text><text x="228" y="43">3</text><text x="386" y="222">3</text><text x="228" y="380">−3</text><text x="40" y="222">−3</text></g>
+<g fill="#60a5fa" font-family="Arial,sans-serif" font-size="14" text-anchor="middle"><text x="142" y="105" transform="rotate(-45 142 105)">y = x + 3</text><text x="299" y="105" transform="rotate(45 299 105)">y = −x + 3</text><text x="300" y="307" transform="rotate(-45 300 307)">y = x − 3</text><text x="141" y="307" transform="rotate(45 141 307)">y = −x − 3</text></g></svg>
