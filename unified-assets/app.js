@@ -297,11 +297,59 @@ function mountCppTicketVersions(d){
 function categoryPage(category,route){if(subject.id==='cpp'&&category==='Билеты'){cppTicketsPage(route);return}currentDoc=null;clearTimeout(saveScrollTimer);if(category==='Архив'){archivePage('',route!==false);return}if(route!==false)location.hash='section/'+encodeURIComponent(category);setNav(category);setCrumb([subject.title,category]);content.className='content';var list=visible.filter(function(d){return d.category===category}),html='',notice=(subject.categoryNotices||{})[category]||'',saved=isSectionFavorite(subject.id,category);if(category==='Лекции')list.sort(function(a,b){return lectureNumber(b)-lectureNumber(a)||b.title.localeCompare(a.title,'ru',{numeric:true})});var latest=subject.id==='algebra'&&category==='Лекции'?Math.max(-1,...list.map(lectureNumber)):-1;list.forEach(function(d,i){var isLatest=latest>=0&&lectureNumber(d)===latest;html+='<button class="tile'+(isLatest?' tile-latest':'')+'" data-doc="'+encodeURIComponent(d.path)+'"><div class="tile-meta"><small>'+String(category==='Лекции'&&lectureNumber(d)>=0?lectureNumber(d):i+1).padStart(2,'0')+' · '+esc(category.toUpperCase())+'</small>'+(isLatest?'<span class="latest-lecture-badge">● Последняя лекция 1 семестра</span>':'')+'</div><h3>'+esc(d.title)+'</h3><em>Открыть</em></button>'});content.innerHTML='<div class="section-title"><h2>'+esc(category)+'</h2><div class="section-title-actions"><button type="button" class="section-favorite'+(saved?' is-saved':'')+'" aria-pressed="'+saved+'">'+(saved?'★ В избранном':'☆ В избранное')+'</button><small>'+list.length+' материалов</small></div></div>'+(notice?'<div class="category-notice">'+esc(notice)+'</div>':'')+'<div class="tiles">'+html+'</div>'+footer(subject.title);var favoriteButton=content.querySelector('.section-favorite');favoriteButton.onclick=function(){var active=toggleSectionFavorite({subjectId:subject.id,subjectTitle:subject.title,category:category});favoriteButton.classList.toggle('is-saved',active);favoriteButton.setAttribute('aria-pressed',String(active));favoriteButton.textContent=active?'★ В избранном':'☆ В избранное';setNav(category)};content.querySelectorAll('[data-doc]').forEach(function(b){b.onclick=function(){openDoc(decodeURIComponent(b.dataset.doc))}})}
 function typesetMath(node,done){if(!node){if(done)done();return}var tries=0;function run(){if(window.MathJax&&window.MathJax.typesetPromise){window.MathJax.typesetPromise([node]).then(function(){if(done)done()}).catch(function(){if(done)done()});return}if(tries++<50)setTimeout(run,100);else if(done)done()}run()}
 document.addEventListener('toggle',function(e){if(e.target&&e.target.matches('details[open]'))setTimeout(function(){typesetMath(e.target)},80)},true);
+const pairedTicketFiles={
+ matan:['02 — Теоремы — кратко.md','03 — Теоремы — полно.md'],
+ algebra:['02 — Билеты (ориентир, кратко).md','01 — Билеты (ориентир).md']
+};
+const pairedTicketFolder='Экзамены и коллоквиумы/Экзамен — подготовка/';
+function studyCardId(title){
+ let h=2166136261;
+ for(let i=0;i<title.length;i++)h=Math.imul(h^title.charCodeAt(i),16777619);
+ return (h>>>0).toString(36);
+}
+function studyCardHash(path,key){
+ return '#doc/'+encodeURIComponent(path)+(key?'/card/'+key:'');
+}
+function studyPairedTitleList(doc){
+ return Array.from(doc.content.matchAll(/^>\s*\[![^\]]+\][-+]\s+([^\n]+)$/gm),m=>m[1].trim());
+}
+function mountPairedTicketNavigation(d,article,prose){
+ const files=pairedTicketFiles[subject.id]; if(!files)return;
+ const paths=files.map(f=>pairedTicketFolder+f),index=paths.indexOf(d.path);
+ if(index<0||d.hidden)return;
+ const other=map.get(paths[1-index]);if(!other||other.hidden)return;
+ const theirs=new Set(studyPairedTitleList(other)),ours=studyPairedTitleList(d);
+ const unique=new Set(ours.map(studyCardId));
+ if(unique.size!==ours.length)return;
+ const tabs=document.createElement('nav');tabs.className='reading-version-tabs';tabs.setAttribute('aria-label','Версия билетов');
+ for(const [i,label] of ['Краткая','Полная'].entries()){
+  const a=document.createElement('a');a.textContent=label;a.href=studyCardHash(paths[i]);if(i===index)a.setAttribute('aria-current','page');tabs.append(a);
+ }
+ const header=article.querySelector('.article-head');header.append(tabs);
+ const accepted=new Set(ours.filter(t=>theirs.has(t)));
+ for(const card of prose.querySelectorAll(':scope > details.callout')){
+  const summary=card.querySelector(':scope > summary'), body=card.querySelector(':scope > .callout-body');
+  const title=summary?.textContent.trim();if(!body||!accepted.has(title))continue;
+  const key=studyCardId(title);card.dataset.studyCard=key;
+  const partner=document.createElement('a');partner.className='reading-card-version';partner.textContent=index===0?'Полная версия этого билета →':'Краткая версия этого билета →';partner.href=studyCardHash(other.path,key);
+  partner.onclick=e=>{if(!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey&&e.button===0)history.replaceState(null,'',studyCardHash(d.path,key))};
+  body.prepend(partner);
+ }
+}
+function restoreStudyCard(card,scroll){
+ if(!card)return false;
+ const node=Array.from(content.querySelectorAll('[data-study-card]')).find(el=>el.dataset.studyCard===card);
+ if(!node)return false;
+ node.open=true;
+ if(scroll)node.scrollIntoView({block:'start'});
+ return true;
+}
 function mountStudyReading(d){
  if(!/(?:билет|экзамен|коллоквиум)/i.test(d.category+' '+d.path))return;
  const article=content.querySelector('.article'), prose=article?.querySelector('.prose');
  if(!prose)return;
  article.classList.add('study-reading');
+ mountPairedTicketNavigation(d,article,prose);
  if(subject.id==='cpp' && content.classList.contains('ticket-preview')){
   if(prose.firstElementChild?.matches('h1'))prose.firstElementChild.classList.add('reading-repeated-title');
   const nav=article.querySelector('.ticket-outline');
@@ -343,8 +391,8 @@ function mountStudyReading(d){
  }
 }
 
-function openDoc(path,route){var d=map.get(path);if(!d){home();return}var previous=studyState.lastRead,restoreY=route===false&&previous&&previous.subjectId===subject.id&&previous.path===d.path?Number(previous.scrollY)||0:0;if(route!==false){history.pushState(null,'','#doc/'+encodeURIComponent(path));window.scrollTo(0,0)}clearTimeout(saveScrollTimer);currentDoc=d;studyState.lastRead={subjectId:subject.id,subjectTitle:subject.title,path:d.path,title:d.title,scrollY:restoreY,updatedAt:Date.now()};saveStudyState();setNav(d.category);setCrumb([subject.title,d.category,d.title]);content.className='content';var favorite=isStudyFavorite(subject.id,d.path);content.innerHTML='<div class="reader-head"><button class="back" id="back">← '+esc(d.category)+'</button><span class="path">'+esc(d.path.replace(/\.md$/,''))+'</span></div><article class="article"><header class="article-head"><div class="article-tools"><span class="pill">'+esc(d.category)+'</span><button type="button" class="favorite-toggle'+(favorite?' is-saved':'')+'" aria-pressed="'+favorite+'">'+(favorite?'★ В избранном':'☆ В избранное')+'</button></div><h1>'+esc(d.title)+'</h1><div class="path">'+esc(subject.title.toUpperCase())+' · '+esc(d.path.replace(/\.md$/,''))+'</div></header><div class="prose">'+render(d.content,0,[],d)+'</div></article>'+footer(subject.title);mountColloquiumTickets(d);mountCppTicketVersions(d);decorateTicketPreview(d);mountStudyReading(d);updateNextNavigation(d);content.querySelector('#back').onclick=function(){if(d.category==='Архив')archivePage(d.path.slice(0,d.path.lastIndexOf('/')+1));else if(d.category==='Обзор')home();else if(subject.id==='cpp'&&d.path.startsWith('Билеты C++/Краткие/'))cppTicketsPage(true,'short');else categoryPage(d.category)};var favButton=content.querySelector('.favorite-toggle');favButton.onclick=function(){var active=updateStudyFavorite({subjectId:subject.id,subjectTitle:subject.title,path:d.path,title:d.title});favButton.classList.toggle('is-saved',active);favButton.setAttribute('aria-pressed',String(active));favButton.textContent=active?'★ В избранном':'☆ В избранное';setNav(d.category)};typesetMath(content,function(){if(restoreY>0)window.scrollTo(0,restoreY)});content.querySelectorAll('a[href^="#doc/"]').forEach(function(a){a.onclick=function(e){e.preventDefault();openDoc(decodeURIComponent(a.getAttribute('href').slice(5)))}})}
-function navigate(){var h=location.hash;if(subject.id==='cpp'&&h==='\x23tickets/short'){cppTicketsPage(false,'short');return}if(!h||h==='#'){home();return}if(h.indexOf('#doc/')===0)openDoc(decodeURIComponent(h.slice(5)),false);else if(h.indexOf('#archive/')===0)archivePage(decodeURIComponent(h.slice(9)),false);else if(h.indexOf('#section/')===0)categoryPage(decodeURIComponent(h.slice(9)),false);else home()}
+function openDoc(path,route,card){var d=map.get(path);if(!d){home();return}var previous=studyState.lastRead,restoreY=route===false&&previous&&previous.subjectId===subject.id&&previous.path===d.path?Number(previous.scrollY)||0:0;if(route!==false){history.pushState(null,'','#doc/'+encodeURIComponent(path));window.scrollTo(0,0)}clearTimeout(saveScrollTimer);currentDoc=d;studyState.lastRead={subjectId:subject.id,subjectTitle:subject.title,path:d.path,title:d.title,scrollY:restoreY,updatedAt:Date.now()};saveStudyState();setNav(d.category);setCrumb([subject.title,d.category,d.title]);content.className='content';var favorite=isStudyFavorite(subject.id,d.path);content.innerHTML='<div class="reader-head"><button class="back" id="back">← '+esc(d.category)+'</button><span class="path">'+esc(d.path.replace(/\.md$/,''))+'</span></div><article class="article"><header class="article-head"><div class="article-tools"><span class="pill">'+esc(d.category)+'</span><button type="button" class="favorite-toggle'+(favorite?' is-saved':'')+'" aria-pressed="'+favorite+'">'+(favorite?'★ В избранном':'☆ В избранное')+'</button></div><h1>'+esc(d.title)+'</h1><div class="path">'+esc(subject.title.toUpperCase())+' · '+esc(d.path.replace(/\.md$/,''))+'</div></header><div class="prose">'+render(d.content,0,[],d)+'</div></article>'+footer(subject.title);mountColloquiumTickets(d);mountCppTicketVersions(d);decorateTicketPreview(d);mountStudyReading(d);updateNextNavigation(d);content.querySelector('#back').onclick=function(){if(d.category==='Архив')archivePage(d.path.slice(0,d.path.lastIndexOf('/')+1));else if(d.category==='Обзор')home();else if(subject.id==='cpp'&&d.path.startsWith('Билеты C++/Краткие/'))cppTicketsPage(true,'short');else categoryPage(d.category)};var favButton=content.querySelector('.favorite-toggle');favButton.onclick=function(){var active=updateStudyFavorite({subjectId:subject.id,subjectTitle:subject.title,path:d.path,title:d.title});favButton.classList.toggle('is-saved',active);favButton.setAttribute('aria-pressed',String(active));favButton.textContent=active?'★ В избранном':'☆ В избранное';setNav(d.category)};let matchedCard=restoreStudyCard(card,true);typesetMath(content,function(){if(!matchedCard&&restoreY>0)window.scrollTo(0,restoreY)});content.querySelectorAll('a[href^="#doc/"]:not(.reading-card-version):not(.reading-version-tabs a)').forEach(function(a){a.onclick=function(e){e.preventDefault();openDoc(decodeURIComponent(a.getAttribute('href').slice(5)))}})}
+function navigate(){var h=location.hash;if(subject.id==='cpp'&&h==='\x23tickets/short'){cppTicketsPage(false,'short');return}if(!h||h==='#'){home();return}if(h.indexOf('#doc/')===0){const route=h.slice(5).split('/card/');openDoc(decodeURIComponent(route[0]),false,route[1]);}else if(h.indexOf('#archive/')===0)archivePage(decodeURIComponent(h.slice(9)),false);else if(h.indexOf('#section/')===0)categoryPage(decodeURIComponent(h.slice(9)),false);else home()}
 var saveScrollTimer=0;window.addEventListener('scroll',function(){if(!currentDoc)return;clearTimeout(saveScrollTimer);saveScrollTimer=setTimeout(function(){if(!currentDoc)return;studyState.lastRead={subjectId:subject.id,subjectTitle:subject.title,path:currentDoc.path,title:currentDoc.title,scrollY:Math.max(0,window.scrollY||window.pageYOffset||0),updatedAt:Date.now()};saveStudyState()},350)},{passive:true});window.addEventListener('beforeunload',function(){if(!currentDoc)return;studyState.lastRead={subjectId:subject.id,subjectTitle:subject.title,path:currentDoc.path,title:currentDoc.title,scrollY:Math.max(0,window.scrollY||window.pageYOffset||0),updatedAt:Date.now()};saveStudyState()});
 window.addEventListener('hashchange',navigate);window.addEventListener('keydown',function(e){if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();document.getElementById('search').focus()}if(e.key==='Escape')document.getElementById('results').classList.remove('open')});
 var input=document.getElementById('search'),results=document.getElementById('results');input.addEventListener('input',function(){var q=input.value.trim().toLowerCase();if(q.length<2){results.classList.remove('open');return}var found=visible.filter(function(d){return(d.title+' '+d.path+' '+d.content).toLowerCase().indexOf(q)>=0}).slice(0,12);results.innerHTML=found.length?found.map(function(d){return'<button class="result" data-result="'+encodeURIComponent(d.path)+'"><b>'+esc(d.title)+'</b><small>'+esc(d.category)+' · '+esc(d.path)+'</small></button>'}).join(''):'<div class="empty">Ничего не найдено</div>';results.classList.add('open');results.querySelectorAll('[data-result]').forEach(function(b){b.onclick=function(){openDoc(decodeURIComponent(b.dataset.result));results.classList.remove('open');input.value=''}})});document.addEventListener('click',function(e){if(!e.target.closest('.search'))results.classList.remove('open')});navigate()

@@ -402,3 +402,11 @@ button.cpp-ticket-card:hover{border-color:#83c9c4}
 .study-reading .reading-outline .ticket-outline>span{display:none}
 @media(max-width:660px){.study-reading .reading-outline .ticket-outline{display:grid}.study-reading .ticket-code-bar button{min-height:44px}}
 
+.reading-version-tabs{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.study-reading .reading-version-tabs a,.study-reading .reading-card-version{display:inline-flex;align-items:center;width:fit-content;max-width:100%;padding:7px 12px;border:1px solid #405461;border-radius:8px;color:#c5e1e2;background:#22333d;font:700 12px var(--sans);text-decoration:none}
+.study-reading .reading-version-tabs a[aria-current=page]{background:#263f43;border-color:#76a6aa;color:#e0f6f2}
+.study-reading .reading-card-version{margin:0 0 12px}
+.study-reading :is(.reading-version-tabs a,.reading-card-version):hover{background:#304951}
+.study-reading details[data-study-card]{scroll-margin-top:94px}
+@media(max-width:660px){.study-reading .reading-version-tabs a,.study-reading .reading-card-version{min-height:44px}}
+
