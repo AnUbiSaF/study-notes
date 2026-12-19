@@ -1,3 +1,45 @@
+const outlineQueryByDoc=new Map();
+function studyListTokens(text){
+ return (text.toLocaleLowerCase('ru').replace(/ё/g,'е').match(/[\p{L}\p{N}]+/gu)||[])
+ .map(token=>/^\d+$/.test(token)?token.replace(/^0+(?=\d)/,''):token);
+}
+function connectStudyList(d,outline,list,rows){
+ const form=document.createElement('form'),label=document.createElement('label'), field=document.createElement('input'), clear=document.createElement('button'), status=document.createElement('p');
+ form.className='reading-list-filter';field.type='search';field.id='reading-list-query';field.placeholder='Название или номер';field.autocomplete='off';field.enterKeyHint='search';
+ label.htmlFor=field.id;label.textContent='Найти в этом списке';clear.type='button';clear.textContent='Очистить';status.className='reading-list-status';status.setAttribute('role','status');
+ form.append(label,field,clear,status);list.before(form);
+ let matches=[];
+ const prepared=rows.map(({button,heading})=>{
+  const reference=button.textContent.match(/^Билет\s*(?:№\s*)?(\d+)(?:\s|[.—–-]|$)/i);
+  return {button,heading,tokens:studyListTokens(button.textContent),number:reference?studyListTokens(reference[1])[0]:null};
+ });
+ function update(){
+  const tokens=studyListTokens(field.value);
+  const hasText=Boolean(field.value.trim());
+  const byNumber=tokens.length===1&&/^\d+$/.test(tokens[0])&&prepared.some(e=>e.number);
+  matches=[];
+  for(const entry of prepared){
+   const match=!hasText||tokens.length>0&&(byNumber?entry.number===tokens[0]:tokens.every(q=>entry.tokens.some(t=>/^\d+$/.test(q)?t===q:t.startsWith(q))));
+   entry.button.hidden=!match;if(match)matches.push(entry.button);
+  }
+  clear.disabled=!hasText;
+  status.textContent=hasText?(matches.length?'Найдено: '+matches.length:'Ничего не найдено. Попробуйте другое название или номер.'):'';
+  if(hasText)outlineQueryByDoc.set(d.path,field.value);else outlineQueryByDoc.delete(d.path);
+ }
+ function reset(){field.value='';update();field.focus()}
+ clear.onclick=reset;
+ field.addEventListener('input',update);
+ field.addEventListener('keydown',e=>{if(e.key==='Escape'&&field.value){e.preventDefault();e.stopPropagation();reset()} else if(e.key==='ArrowDown'&&matches.length){e.preventDefault();matches[0].focus()}});
+ form.onsubmit=e=>{e.preventDefault();if(matches.length===1)matches[0].click();else if(matches.length)matches[0].focus()};
+ field.value=outlineQueryByDoc.get(d.path)||'';update();
+ for(const entry of prepared){
+  if(entry.heading.tagName!=='SUMMARY')continue;
+  const body=entry.heading.parentElement.querySelector(':scope > .callout-body');if(!body)continue;
+  const back=document.createElement('button');back.type='button';back.className='reading-list-return';back.textContent='↑ К списку билетов';
+  back.onclick=()=>{outline.open=true;field.focus({preventScroll:true});outline.scrollIntoView({block:'start'});};
+  body.prepend(back);
+ }
+}
 const pairedTicketFiles={
  matan:['02 — Теоремы — кратко.md','03 — Теоремы — полно.md'],
  algebra:['02 — Билеты (ориентир, кратко).md','01 — Билеты (ориентир).md']
@@ -66,11 +108,13 @@ function mountStudyReading(d){
   const outline=document.createElement('details'), summary=document.createElement('summary'), list=document.createElement('div');
   outline.className='reading-outline';list.className='reading-outline-list';summary.textContent='Разделы · '+headings.length;
   outline.open=matchMedia('(min-width: 661px)').matches; outline.append(summary,list);
+  const rows=[];
   for(const heading of headings){
-   const b=document.createElement('button');b.type='button';b.textContent=heading.textContent.trim();list.append(b);
-   b.onclick=()=>{if(heading.tagName==='SUMMARY')heading.parentElement.open=true; heading.tabIndex=-1;heading.focus({preventScroll:true});heading.scrollIntoView({block:'start'});};
+   const b=document.createElement('button');b.type='button';b.textContent=heading.textContent.trim();list.append(b);rows.push({button:b,heading});
+   b.onclick=()=>{if(heading.tagName==='SUMMARY')heading.parentElement.open=true;if(!matchMedia('(min-width: 661px)').matches)outline.open=false; heading.tabIndex=-1;heading.focus({preventScroll:true});heading.scrollIntoView({block:'start'});};
   }
   prose.before(outline);
+  if(rows.length>=12)connectStudyList(d,outline,list,rows);
  }
  for(const p of prose.querySelectorAll('p')){
   const label=p.firstElementChild;
