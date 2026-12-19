@@ -246,7 +246,7 @@ function decorateTicketPreview(d){
  // Highlight existing definitions and examples in the reading view.
  Array.from(prose.querySelectorAll(':scope > p')).forEach(p=>{
   const text=p.textContent.trim();
-  if(/^[^.!?\n]{2,65} — (?:пользовательский|конкретный|объединение|специальная|наличие|вызов)/i.test(text)){
+  if(/^[^.!?\n]{2,65} — (?:пользовательск[а-яё]*|конкретн[а-яё]*|объединение|специальн[а-яё]*|наличие|вызов|область|конструктор|выделение|явный запрет)/i.test(text)){
    p.classList.add('ticket-definition-line');
    if(!p.querySelector('strong')){
     const match=p.textContent.match(/^(.{2,65}?) — /);
