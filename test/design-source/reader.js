@@ -1,8 +1,56 @@
+const pairedTicketFiles={
+ matan:['02 — Теоремы — кратко.md','03 — Теоремы — полно.md'],
+ algebra:['02 — Билеты (ориентир, кратко).md','01 — Билеты (ориентир).md']
+};
+const pairedTicketFolder='Экзамены и коллоквиумы/Экзамен — подготовка/';
+function studyCardId(title){
+ let h=2166136261;
+ for(let i=0;i<title.length;i++)h=Math.imul(h^title.charCodeAt(i),16777619);
+ return (h>>>0).toString(36);
+}
+function studyCardHash(path,key){
+ return '#doc/'+encodeURIComponent(path)+(key?'/card/'+key:'');
+}
+function studyPairedTitleList(doc){
+ return Array.from(doc.content.matchAll(/^>\s*\[![^\]]+\][-+]\s+([^\n]+)$/gm),m=>m[1].trim());
+}
+function mountPairedTicketNavigation(d,article,prose){
+ const files=pairedTicketFiles[subject.id]; if(!files)return;
+ const paths=files.map(f=>pairedTicketFolder+f),index=paths.indexOf(d.path);
+ if(index<0||d.hidden)return;
+ const other=map.get(paths[1-index]);if(!other||other.hidden)return;
+ const theirs=new Set(studyPairedTitleList(other)),ours=studyPairedTitleList(d);
+ const unique=new Set(ours.map(studyCardId));
+ if(unique.size!==ours.length)return;
+ const tabs=document.createElement('nav');tabs.className='reading-version-tabs';tabs.setAttribute('aria-label','Версия билетов');
+ for(const [i,label] of ['Краткая','Полная'].entries()){
+  const a=document.createElement('a');a.textContent=label;a.href=studyCardHash(paths[i]);if(i===index)a.setAttribute('aria-current','page');tabs.append(a);
+ }
+ const header=article.querySelector('.article-head');header.append(tabs);
+ const accepted=new Set(ours.filter(t=>theirs.has(t)));
+ for(const card of prose.querySelectorAll(':scope > details.callout')){
+  const summary=card.querySelector(':scope > summary'), body=card.querySelector(':scope > .callout-body');
+  const title=summary?.textContent.trim();if(!body||!accepted.has(title))continue;
+  const key=studyCardId(title);card.dataset.studyCard=key;
+  const partner=document.createElement('a');partner.className='reading-card-version';partner.textContent=index===0?'Полная версия этого билета →':'Краткая версия этого билета →';partner.href=studyCardHash(other.path,key);
+  partner.onclick=e=>{if(!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey&&e.button===0)history.replaceState(null,'',studyCardHash(d.path,key))};
+  body.prepend(partner);
+ }
+}
+function restoreStudyCard(card,scroll){
+ if(!card)return false;
+ const node=Array.from(content.querySelectorAll('[data-study-card]')).find(el=>el.dataset.studyCard===card);
+ if(!node)return false;
+ node.open=true;
+ if(scroll)node.scrollIntoView({block:'start'});
+ return true;
+}
 function mountStudyReading(d){
  if(!/(?:билет|экзамен|коллоквиум)/i.test(d.category+' '+d.path))return;
  const article=content.querySelector('.article'), prose=article?.querySelector('.prose');
  if(!prose)return;
  article.classList.add('study-reading');
+ mountPairedTicketNavigation(d,article,prose);
  if(subject.id==='cpp' && content.classList.contains('ticket-preview')){
   if(prose.firstElementChild?.matches('h1'))prose.firstElementChild.classList.add('reading-repeated-title');
   const nav=article.querySelector('.ticket-outline');
