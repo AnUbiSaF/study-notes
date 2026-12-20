@@ -1,3 +1,27 @@
+// Keep MathJax's display equations scrollable and discoverable on narrow screens.
+function markMatanMathOverflow(root) {
+ if(!root || !root.isConnected) return;
+ root.querySelectorAll('.mc-math-hint').forEach(n=>n.remove());
+ root.querySelectorAll('mjx-container[display="true"]').forEach(math=>{
+  if(math.closest('mjx-assistive-mml')) return;
+  math.removeAttribute('data-mc-scroll'); math.removeAttribute('tabindex');
+  math.removeAttribute('role'); math.removeAttribute('aria-label');
+  const formula=math.querySelector('mjx-math');
+  if(!formula || formula.getBoundingClientRect().width <= math.clientWidth+2) return;
+  math.dataset.mcScroll='true'; math.tabIndex=0; math.setAttribute('role','region');
+  math.setAttribute('aria-label','Формула с горизонтальной прокруткой');
+  const hint=document.createElement('span'); hint.className='mc-math-hint';
+  hint.textContent='Формула прокручивается →'; math.before(hint);
+ });
+}
+function clearMatanMath(root) {
+ if(window.MathJax?.typesetClear) window.MathJax.typesetClear([root]);
+}
+let mcResizeFrame;
+window.addEventListener('resize',()=>{
+ cancelAnimationFrame(mcResizeFrame);
+ mcResizeFrame=requestAnimationFrame(()=>document.querySelectorAll('.mc-body').forEach(markMatanMathOverflow));
+});
 // Compact exam catalog. Content is read from the existing exam and colloquium notes.
 function matanCatalogRows() {
  const mapDoc = docs.find(d => d.path.endsWith('Экзамен — подготовка/00 — Карта экзамена.md'));
@@ -77,7 +101,7 @@ function matanCatalogPage(route) {
   '<div class="mc-footer"><button class="back mc-map">← Исходная карта экзамена</button></div></div>'+footer(subject.title);
  const list=content.querySelector('.mc-list'), search=content.querySelector('.mc-search');
  const mandatory=content.querySelector('.mc-mandatory'), colloquium=content.querySelector('.mc-colloquium');
- let type='all';
+ let type='all', searchTimer;
  function statusText(v) {return v.state==='ready'?'✓':v.state==='partial'?'~':'—'}
  function summary(row) {
   const v=row.variants;
@@ -89,6 +113,7 @@ function matanCatalogPage(route) {
   return a.every(v=>v.state==='ready')?'ready':a.some(v=>v.state!=='empty')?'partial':'empty';
  }
  function fill() {
+  clearTimeout(searchTimer); clearMatanMath(list);
   const q=search.value.trim().toLocaleLowerCase('ru');
   const filtered=rows.filter(r=>(type==='all'||r.type===type)&&(!mandatory.checked||r.mandatory)&&
    (!colloquium.checked||r.colloquium)&&(!q||r.title.toLocaleLowerCase('ru').includes(q)));
@@ -108,7 +133,8 @@ function matanCatalogPage(route) {
    const details=document.createElement('details'); details.className='mc-row mc-'+color(row); details.id='mc-'+row.id;
    const head=document.createElement('summary');
    const v=row.variants;
-   const version=(label,item)=>'<span class="mc-version mc-v-'+item.state+'"><i aria-hidden="true">'+statusText(item)+'</i>'+label+'</span>';
+   const version=(label,item)=>'<span class="mc-version mc-v-'+item.state+'" aria-label="'+
+    esc(label+': '+item.status)+'" title="'+esc(item.status)+'"><i aria-hidden="true">'+statusText(item)+'</i>'+label+'</span>';
    const versions=row.type==='definition'?version('Текст',v.definition):version('Кратко',v.short)+version('Полно',v.full);
    head.innerHTML='<span class="mc-number">'+String(row.number).padStart(2,'0')+'</span>'+
     '<span class="mc-heading"><span class="mc-name">'+render(row.title,0,[],null).replace(/^<p>|<\/p>\s*$/g,'')+'</span>'+
@@ -118,19 +144,20 @@ function matanCatalogPage(route) {
    details.append(head,panel); group.querySelector('.mc-group-rows').append(details);
    let active=row.type==='definition'?'definition':row.variants.short.state==='ready'?'short':'full';
    function show() {
-    panel.replaceChildren();
+    clearMatanMath(panel); panel.replaceChildren();
     if(row.type==='theorem') {
      const tabs=document.createElement('div'); tabs.className='mc-version-tabs';
      for(const [k,label] of [['short','Кратко'],['full','Полно']]) {
       const b=document.createElement('button'); b.type='button'; b.textContent=label;
-      b.setAttribute('aria-pressed',String(k===active)); b.onclick=()=>{active=k;show()}; tabs.append(b);
+      b.dataset.version=k; b.setAttribute('aria-pressed',String(k===active));
+      b.onclick=()=>{active=k;show();panel.querySelector('[data-version="'+k+'"]')?.focus({preventScroll:true})}; tabs.append(b);
      }
      panel.append(tabs);
     }
     const variant=row.variants[active], body=document.createElement('div');
     body.className='prose exam-ticket-prose mc-body';
     body.dataset.catalogKind=row.type;
-    if(variant.source && variant.source.body.trim()) {
+    if(variant.state!=='empty' && variant.source && variant.source.body.trim()) {
      body.innerHTML=render(variant.source.body,0,[],variant.source.doc);
      // Embedded source notes belong in the expanded row without another disclosure.
      body.querySelectorAll('details.embed-card').forEach(d=>{
@@ -148,12 +175,17 @@ function matanCatalogPage(route) {
      if(variant.state!=='ready') {
       const note=document.createElement('p'); note.className='mc-note'; note.textContent=variant.status; panel.append(note);
      }
-    } else body.textContent='Материал этой версии пока не добавлен.';
-    panel.append(body); typesetMath(body);
+    } else {
+     const empty=document.createElement('div'); empty.className='mc-unavailable';
+     const label=active==='short'?'Краткая версия':active==='full'?'Полная версия':'Определение';
+     empty.textContent=label+' пока не готова.';
+     body.append(empty);
+    }
+    panel.append(body); typesetMath(body,()=>markMatanMathOverflow(body));
    }
    details.addEventListener('toggle',()=>{
     if(details.open) {show(); typesetMath(head)}
-    else panel.replaceChildren();
+    else {clearMatanMath(panel); panel.replaceChildren();}
    });
   }
   if(!filtered.length) {
@@ -164,7 +196,7 @@ function matanCatalogPage(route) {
  content.querySelectorAll('.mc-tabs button').forEach(b=>b.onclick=()=>{
   type=b.dataset.type; content.querySelectorAll('.mc-tabs button').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); fill();
  });
- search.oninput=fill; mandatory.onchange=fill; colloquium.onchange=fill;
+ search.oninput=()=>{clearTimeout(searchTimer);searchTimer=setTimeout(fill,140)}; mandatory.onchange=fill; colloquium.onchange=fill;
  content.querySelector('.mc-map').onclick=()=>{if(mapDoc)openDoc(mapDoc.path)};
  fill();
 }
