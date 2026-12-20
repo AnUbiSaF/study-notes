@@ -14,6 +14,6 @@ runtime = runtime.replace(needle + '{', needle + "{if(subject.id==='matan'&&cate
 app.write_text(runtime)
 page = test / 'matan/index.html'
 html = page.read_text()
-html = html.replace('</head>', '<link rel="stylesheet" href="../design-source/matan-catalog.css?v=1">\n</head>')
-html = html.replace('app.js?v=20261219inline','app.js?v=20261220catalog')
+html = html.replace('</head>', '<link rel="stylesheet" href="../design-source/matan-catalog.css?v=2">\n</head>')
+html = html.replace('app.js?v=20261219inline','app.js?v=20261220catalog2')
 page.write_text(html)
