@@ -378,3 +378,13 @@ button.cpp-ticket-card:hover{border-color:#83c9c4}
 .markdown-download:hover,.markdown-download:focus-visible{border-color:#738b9b;color:#e5edf5}
 .markdown-card-tools{display:flex;justify-content:flex-end;margin:0 0 10px}
 @media(max-width:660px){.markdown-download{padding:7px 9px;font-size:10px}}
+
+
+/* Steps inside a proof in the exam reader. */
+.exam-ticket-prose .exam-stage-proof .exam-proof-step-title {
+  margin: 1.15em 0 .45em;
+  padding-top: .75em;
+  border-top: 1px solid #364553;
+  color: #c4d6e3;
+  font-size: .98em;
+}
