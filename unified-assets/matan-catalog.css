@@ -228,3 +228,29 @@
  border:1px dashed #425463; border-radius:8px; padding:.8rem 1rem;
  color:var(--mc-muted); background:#19252e; font-size:.9rem;
 }
+
+/* Compact reading scale for the math exam catalog. */
+.mc-hero { padding-bottom:1.05rem }
+.mc-hero h2 { font-size:clamp(1.7rem,2.5vw,2.2rem); margin:.35rem 0 .25rem }
+.mc-hero p { font-size:.85rem }
+.mc-toolbar { padding:.8rem 0 .55rem; gap:.5rem .85rem }
+.mc-count { margin:.25rem 0 .7rem }
+.mc-list { gap:1.15rem }
+.mc-row > summary { min-height:2.9rem; padding:.65rem .85rem; gap:.5rem }
+.mc-name { font-size:.93rem; line-height:1.35 }
+.mc-heading { gap:.2rem }
+.mc-panel { padding:.85rem clamp(.8rem,2vw,1.5rem) 1rem }
+.mc-version-tabs { margin-bottom:.8rem }
+.mc-body { font-size:14px; line-height:1.6; --exam-ticket-text-size:14px }
+.mc-body :is(p,ul,ol) { margin-block:.55em }
+.mc-body mjx-container:not([display=true]) { font-size:14px!important }
+.mc-body mjx-container[display=true] { font-size:15px!important; margin-block:.65em!important }
+.mc-body :is(.exam-stage,.callout-block).exam-stage-statement,
+.mc-body .exam-stage-support { margin:.7rem 0; padding:.55rem .75rem }
+.mc-body :is(.exam-stage,.callout-block).exam-stage-proof { margin:.9rem 0; padding:.6rem 0 0 }
+.mc-body :is(.exam-stage-title,.callout-block-title) { font-size:.87rem; margin:0 0 .35rem }
+@media(max-width:680px) {
+ .mc-row > summary { padding:.6rem .65rem; gap:.2rem .45rem }
+ .mc-body { font-size:14px }
+ .mc-panel { padding:.7rem .65rem .85rem }
+}
