@@ -369,3 +369,12 @@ button.cpp-ticket-card:hover{border-color:#83c9c4}
 .ticket-preview .prose h2::after{content:none}
 .ticket-preview .prose h3{margin:25px 0 11px;padding:2px 0 2px 11px;border-left:3px solid #769eaf;font-size:1.18em;line-height:1.35;font-weight:650;color:#b9d6e5}
 .ticket-preview .prose h4{margin:19px 0 8px;font-size:1.06em;line-height:1.4;font-weight:650;color:#c7d7e2}
+
+
+/* Markdown downloads in the reader and individual exam cards. */
+.article-tools{justify-content:flex-start;flex-wrap:wrap}
+.article-tools .favorite-toggle{margin-left:auto}
+.markdown-download{flex:none;padding:7px 11px;border:1px solid #3a4652;border-radius:9px;background:#17212b;color:#b6c4d2;font:500 11px var(--sans);cursor:pointer}
+.markdown-download:hover,.markdown-download:focus-visible{border-color:#738b9b;color:#e5edf5}
+.markdown-card-tools{display:flex;justify-content:flex-end;margin:0 0 10px}
+@media(max-width:660px){.markdown-download{padding:7px 9px;font-size:10px}}

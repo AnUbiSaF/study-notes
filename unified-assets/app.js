@@ -198,6 +198,7 @@ function mountColloquiumTickets(doc) {
  button.setAttribute('aria-controls', list.id);
  button.textContent = 'Показать билеты с коллоквиума';
  list.innerHTML = render(repeat.content.slice(firstCard + 1), 0, [], repeat);
+ addTicketDownloads(list, repeat);
  styleExamTicketStages(list);
  button.onclick = () => {
   list.hidden = !list.hidden;
@@ -294,7 +295,90 @@ function mountCppTicketVersions(d){
 function categoryPage(category,route){if(subject.id==='cpp'&&category==='Билеты'){cppTicketsPage(route);return}currentDoc=null;clearTimeout(saveScrollTimer);if(category==='Архив'){archivePage('',route!==false);return}if(route!==false)location.hash='section/'+encodeURIComponent(category);setNav(category);setCrumb([subject.title,category]);content.className='content';var list=visible.filter(function(d){return d.category===category}),html='',notice=(subject.categoryNotices||{})[category]||'',saved=isSectionFavorite(subject.id,category);if(category==='Лекции')list.sort(function(a,b){return lectureNumber(b)-lectureNumber(a)||b.title.localeCompare(a.title,'ru',{numeric:true})});var latest=subject.id==='algebra'&&category==='Лекции'?Math.max(-1,...list.map(lectureNumber)):-1;list.forEach(function(d,i){var isLatest=latest>=0&&lectureNumber(d)===latest;html+='<button class="tile'+(isLatest?' tile-latest':'')+'" data-doc="'+encodeURIComponent(d.path)+'"><div class="tile-meta"><small>'+String(category==='Лекции'&&lectureNumber(d)>=0?lectureNumber(d):i+1).padStart(2,'0')+' · '+esc(category.toUpperCase())+'</small>'+(isLatest?'<span class="latest-lecture-badge">● Последняя лекция 1 семестра</span>':'')+'</div><h3>'+esc(d.title)+'</h3><em>Открыть</em></button>'});content.innerHTML='<div class="section-title"><h2>'+esc(category)+'</h2><div class="section-title-actions"><button type="button" class="section-favorite'+(saved?' is-saved':'')+'" aria-pressed="'+saved+'">'+(saved?'★ В избранном':'☆ В избранное')+'</button><small>'+list.length+' материалов</small></div></div>'+(notice?'<div class="category-notice">'+esc(notice)+'</div>':'')+'<div class="tiles">'+html+'</div>'+footer(subject.title);var favoriteButton=content.querySelector('.section-favorite');favoriteButton.onclick=function(){var active=toggleSectionFavorite({subjectId:subject.id,subjectTitle:subject.title,category:category});favoriteButton.classList.toggle('is-saved',active);favoriteButton.setAttribute('aria-pressed',String(active));favoriteButton.textContent=active?'★ В избранном':'☆ В избранное';setNav(category)};content.querySelectorAll('[data-doc]').forEach(function(b){b.onclick=function(){openDoc(decodeURIComponent(b.dataset.doc))}})}
 function typesetMath(node,done){if(!node){if(done)done();return}var tries=0;function run(){if(window.MathJax&&window.MathJax.typesetPromise){window.MathJax.typesetPromise([node]).then(function(){if(done)done()}).catch(function(){if(done)done()});return}if(tries++<50)setTimeout(run,100);else if(done)done()}run()}
 document.addEventListener('toggle',function(e){if(e.target&&e.target.matches('details[open]'))setTimeout(function(){typesetMath(e.target)},80)},true);
-function openDoc(path,route){var d=map.get(path);if(!d){home();return}var previous=studyState.lastRead,restoreY=route===false&&previous&&previous.subjectId===subject.id&&previous.path===d.path?Number(previous.scrollY)||0:0;if(route!==false){history.pushState(null,'','#doc/'+encodeURIComponent(path));window.scrollTo(0,0)}clearTimeout(saveScrollTimer);currentDoc=d;studyState.lastRead={subjectId:subject.id,subjectTitle:subject.title,path:d.path,title:d.title,scrollY:restoreY,updatedAt:Date.now()};saveStudyState();setNav(d.category);setCrumb([subject.title,d.category,d.title]);content.className='content';var favorite=isStudyFavorite(subject.id,d.path);content.innerHTML='<div class="reader-head"><button class="back" id="back">← '+esc(d.category)+'</button><span class="path">'+esc(d.path.replace(/\.md$/,''))+'</span></div><article class="article"><header class="article-head"><div class="article-tools"><span class="pill">'+esc(d.category)+'</span><button type="button" class="favorite-toggle'+(favorite?' is-saved':'')+'" aria-pressed="'+favorite+'">'+(favorite?'★ В избранном':'☆ В избранное')+'</button></div><h1>'+esc(d.title)+'</h1><div class="path">'+esc(subject.title.toUpperCase())+' · '+esc(d.path.replace(/\.md$/,''))+'</div></header><div class="prose">'+render(d.content,0,[],d)+'</div></article>'+footer(subject.title);mountColloquiumTickets(d);mountCppTicketVersions(d);decorateTicketPreview(d);updateNextNavigation(d);content.querySelector('#back').onclick=function(){if(d.category==='Архив')archivePage(d.path.slice(0,d.path.lastIndexOf('/')+1));else if(d.category==='Обзор')home();else if(subject.id==='cpp'&&d.path.startsWith('Билеты C++/Краткие/'))cppTicketsPage(true,'short');else categoryPage(d.category)};var favButton=content.querySelector('.favorite-toggle');favButton.onclick=function(){var active=updateStudyFavorite({subjectId:subject.id,subjectTitle:subject.title,path:d.path,title:d.title});favButton.classList.toggle('is-saved',active);favButton.setAttribute('aria-pressed',String(active));favButton.textContent=active?'★ В избранном':'☆ В избранное';setNav(d.category)};typesetMath(content,function(){if(restoreY>0)window.scrollTo(0,restoreY)});content.querySelectorAll('a[href^="#doc/"]').forEach(function(a){a.onclick=function(e){e.preventDefault();openDoc(decodeURIComponent(a.getAttribute('href').slice(5)))}})}
+
+function downloadMarkdown(text, filename) {
+ const blob = new Blob([text], {type:'text/markdown;charset=utf-8'});
+ const url = URL.createObjectURL(blob);
+ const link = document.createElement('a');
+ link.href = url;
+ link.download = filename.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').replace(/\.md$/i, '') + '.md';
+ document.body.append(link);
+ link.click();
+ link.remove();
+ setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+function markdownDownloadButton(text, filename) {
+ const button = document.createElement('button');
+ button.type = 'button';
+ button.className = 'markdown-download';
+ button.textContent = '↓ Скачать .md';
+ button.setAttribute('aria-label', 'Скачать ' + filename);
+ button.onclick = () => downloadMarkdown(text, filename);
+ return button;
+}
+function expandTicketEmbeds(text, doc, seen = new Set(), depth = 0) {
+ if (depth >= 5) return text;
+ return text.replace(/^([ \t]*)!\[\[([^\]\n]+)\]\][ \t]*$/gm, (original, indent, spec) => {
+  const target = spec.split('|')[0];
+  const parts = target.split('#');
+  const linked = findDoc(parts[0], doc);
+  if (!linked) return original;
+  const key = linked.path + '#' + (parts[1] || '');
+  if (seen.has(key)) return original;
+  const fragment = section(linked, parts[1]);
+  if (fragment === null) return original;
+  const next = new Set(seen);
+  next.add(key);
+  return expandTicketEmbeds(fragment.replace(/^---[\s\S]*?---\s*/, '').trim(), linked, next, depth + 1)
+   .split('\n').map(line => indent + line).join('\n');
+ });
+}
+function addTicketDownloads(root, doc) {
+ // Match top-level callouts to their source blocks in the same order as the renderer.
+ const lines = doc.content.split('\n');
+ const cards = [];
+ for (let i = 0; i < lines.length; i++) {
+  const match = lines[i].match(/^>\s*\[!([^\]]+)\]([+-])?\s*(.*)$/);
+  if (!match) continue;
+  const type = match[1].toLowerCase();
+  const title = match[3] || ({definition:'Определение',theorem:'Теорема',info:'Информация'}[type] || type);
+  const body = [];
+  let j = i + 1;
+  while (j < lines.length && /^>/.test(lines[j]) && !/^>\s*\[!/.test(lines[j])) {
+   body.push(lines[j].replace(/^>\s?/, ''));
+   j++;
+  }
+  if (/^Билет\s*(?:№\s*)?\d+/i.test(title) ||
+      (isMatanExamTicketPage(doc) && ['definition','theorem'].includes(type))) {
+   cards.push({title, text:'# ' + title + '\n\n' + expandTicketEmbeds(body.join('\n').trim(), doc) + '\n'});
+  }
+  i = j - 1;
+ }
+ const nodes = Array.from(root.children).filter(node => node.matches('details.callout, .callout-block'));
+ let start = 0;
+ for (const node of nodes) {
+  const label = node.querySelector(':scope > summary, :scope > .callout-block-title');
+  const body = node.querySelector(':scope > .callout-body, :scope > .callout-block-body');
+  if (!label || !body) continue;
+  const index = cards.findIndex((card, i) => i >= start && card.title.trim() === label.textContent.trim());
+  if (index < 0) continue;
+  const card = cards[index];
+  start = index + 1;
+  const tools = document.createElement('div');
+  tools.className = 'markdown-card-tools';
+  tools.append(markdownDownloadButton(card.text, card.title));
+  body.prepend(tools);
+ }
+}
+function mountMarkdownDownloads(doc) {
+ if (!['Лекции','Практики','Билеты','Экзамен'].includes(doc.category)) return;
+ const tools = content.querySelector('.article-tools');
+ if (tools) tools.append(markdownDownloadButton(doc.content, doc.path.split('/').pop()));
+ const prose = content.querySelector('.prose');
+ if (prose && doc.category === 'Экзамен') addTicketDownloads(prose, doc);
+}
+
+function openDoc(path,route){var d=map.get(path);if(!d){home();return}var previous=studyState.lastRead,restoreY=route===false&&previous&&previous.subjectId===subject.id&&previous.path===d.path?Number(previous.scrollY)||0:0;if(route!==false){history.pushState(null,'','#doc/'+encodeURIComponent(path));window.scrollTo(0,0)}clearTimeout(saveScrollTimer);currentDoc=d;studyState.lastRead={subjectId:subject.id,subjectTitle:subject.title,path:d.path,title:d.title,scrollY:restoreY,updatedAt:Date.now()};saveStudyState();setNav(d.category);setCrumb([subject.title,d.category,d.title]);content.className='content';var favorite=isStudyFavorite(subject.id,d.path);content.innerHTML='<div class="reader-head"><button class="back" id="back">← '+esc(d.category)+'</button><span class="path">'+esc(d.path.replace(/\.md$/,''))+'</span></div><article class="article"><header class="article-head"><div class="article-tools"><span class="pill">'+esc(d.category)+'</span><button type="button" class="favorite-toggle'+(favorite?' is-saved':'')+'" aria-pressed="'+favorite+'">'+(favorite?'★ В избранном':'☆ В избранное')+'</button></div><h1>'+esc(d.title)+'</h1><div class="path">'+esc(subject.title.toUpperCase())+' · '+esc(d.path.replace(/\.md$/,''))+'</div></header><div class="prose">'+render(d.content,0,[],d)+'</div></article>'+footer(subject.title);mountColloquiumTickets(d);mountCppTicketVersions(d);decorateTicketPreview(d);mountMarkdownDownloads(d);updateNextNavigation(d);content.querySelector('#back').onclick=function(){if(d.category==='Архив')archivePage(d.path.slice(0,d.path.lastIndexOf('/')+1));else if(d.category==='Обзор')home();else if(subject.id==='cpp'&&d.path.startsWith('Билеты C++/Краткие/'))cppTicketsPage(true,'short');else categoryPage(d.category)};var favButton=content.querySelector('.favorite-toggle');favButton.onclick=function(){var active=updateStudyFavorite({subjectId:subject.id,subjectTitle:subject.title,path:d.path,title:d.title});favButton.classList.toggle('is-saved',active);favButton.setAttribute('aria-pressed',String(active));favButton.textContent=active?'★ В избранном':'☆ В избранное';setNav(d.category)};typesetMath(content,function(){if(restoreY>0)window.scrollTo(0,restoreY)});content.querySelectorAll('a[href^="#doc/"]').forEach(function(a){a.onclick=function(e){e.preventDefault();openDoc(decodeURIComponent(a.getAttribute('href').slice(5)))}})}
 function navigate(){var h=location.hash;if(subject.id==='cpp'&&h==='\x23tickets/short'){cppTicketsPage(false,'short');return}if(!h||h==='#'){home();return}if(h.indexOf('#doc/')===0)openDoc(decodeURIComponent(h.slice(5)),false);else if(h.indexOf('#archive/')===0)archivePage(decodeURIComponent(h.slice(9)),false);else if(h.indexOf('#section/')===0)categoryPage(decodeURIComponent(h.slice(9)),false);else home()}
 var saveScrollTimer=0;window.addEventListener('scroll',function(){if(!currentDoc)return;clearTimeout(saveScrollTimer);saveScrollTimer=setTimeout(function(){if(!currentDoc)return;studyState.lastRead={subjectId:subject.id,subjectTitle:subject.title,path:currentDoc.path,title:currentDoc.title,scrollY:Math.max(0,window.scrollY||window.pageYOffset||0),updatedAt:Date.now()};saveStudyState()},350)},{passive:true});window.addEventListener('beforeunload',function(){if(!currentDoc)return;studyState.lastRead={subjectId:subject.id,subjectTitle:subject.title,path:currentDoc.path,title:currentDoc.title,scrollY:Math.max(0,window.scrollY||window.pageYOffset||0),updatedAt:Date.now()};saveStudyState()});
 window.addEventListener('hashchange',navigate);window.addEventListener('keydown',function(e){if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();document.getElementById('search').focus()}if(e.key==='Escape')document.getElementById('results').classList.remove('open')});
