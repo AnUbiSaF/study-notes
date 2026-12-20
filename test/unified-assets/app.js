@@ -350,6 +350,8 @@ function matanCatalogRows() {
     colloquium:versions.some(([,col])=>cells[col].includes('коллоквиум')),variants});
   }
  }
+ const counts={theorem:0,definition:0};
+ for(const row of rows) row.number=++counts[row.type];
  return rows;
 }
 function matanCatalogPage(route) {
@@ -358,15 +360,17 @@ function matanCatalogPage(route) {
  setNav('Экзамен'); setCrumb([subject.title,'Экзамен']); content.className='content';
  const rows=matanCatalogRows();
  const mapDoc=docs.find(d=>d.path.endsWith('Экзамен — подготовка/00 — Карта экзамена.md'));
- content.innerHTML='<div class="section-title"><h2>Экзамен</h2><small>Тестовый каталог</small></div>'+
-  '<div class="mc-intro">Открывайте билет прямо в списке. Версии доступны внутри строки.</div>'+
-  '<div class="mc-controls"><input class="mc-search" type="search" placeholder="Найти билет" aria-label="Найти билет">'+
+ const ready=rows.filter(r=>Object.values(r.variants).every(v=>v.state==='ready')).length;
+ content.innerHTML='<div class="mc-catalog"><header class="mc-hero"><div><div class="mc-eyebrow">Математический анализ <span> / </span> Экзамен</div>'+
+  '<h2>Билеты экзамена</h2><p>Определения и теоремы с раскрытием на месте.</p></div>'+
+  '<div class="mc-overview"><b>'+ready+' <span>/ '+rows.length+'</span></b><small>готово</small></div></header>'+
+  '<div class="mc-toolbar"><div class="mc-search-wrap"><span aria-hidden="true">⌕</span><input class="mc-search" type="search" placeholder="Поиск по билетам" aria-label="Найти билет"></div>'+
   '<div class="mc-tabs" role="group" aria-label="Тип билета">'+
   '<button data-type="all" aria-pressed="true">Все</button><button data-type="definition" aria-pressed="false">Определения</button><button data-type="theorem" aria-pressed="false">Теоремы</button></div>'+
-  '<label><input class="mc-mandatory" type="checkbox"> Обязательные</label>'+
-  '<label><input class="mc-colloquium" type="checkbox"> С коллоквиума</label></div>'+
+  '<div class="mc-filters"><label><input class="mc-mandatory" type="checkbox"> Обязательные</label>'+
+  '<label><input class="mc-colloquium" type="checkbox"> С коллоквиума</label></div></div>'+
   '<div class="mc-count" aria-live="polite"></div><div class="mc-list"></div>'+
-  '<div class="mc-footer"><button class="back mc-map">← Исходная карта экзамена</button></div>'+footer(subject.title);
+  '<div class="mc-footer"><button class="back mc-map">← Исходная карта экзамена</button></div></div>'+footer(subject.title);
  const list=content.querySelector('.mc-list'), search=content.querySelector('.mc-search');
  const mandatory=content.querySelector('.mc-mandatory'), colloquium=content.querySelector('.mc-colloquium');
  let type='all';
@@ -384,17 +388,30 @@ function matanCatalogPage(route) {
   const q=search.value.trim().toLocaleLowerCase('ru');
   const filtered=rows.filter(r=>(type==='all'||r.type===type)&&(!mandatory.checked||r.mandatory)&&
    (!colloquium.checked||r.colloquium)&&(!q||r.title.toLocaleLowerCase('ru').includes(q)));
-  content.querySelector('.mc-count').textContent=filtered.length+' из '+rows.length+' билетов';
+  content.querySelector('.mc-count').textContent='Показано '+filtered.length+' из '+rows.length;
   list.replaceChildren();
-  for(const row of filtered) {
+  let group=null;
+  const ordered=[...filtered].sort((a,b)=>a.type===b.type?a.number-b.number:a.type==='theorem'?-1:1);
+  for(const row of ordered) {
+   if(!group || group.dataset.type!==row.type) {
+    group=document.createElement('section'); group.className='mc-group'; group.dataset.type=row.type;
+    const label=document.createElement('h3'); label.className='mc-group-title';
+    label.innerHTML=(row.type==='theorem'?'Теоремы':'Определения')+' <span>'+filtered.filter(r=>r.type===row.type).length+'</span>';
+    group.append(label);
+    const groupRows=document.createElement('div'); groupRows.className='mc-group-rows'; group.append(groupRows);
+    list.append(group);
+   }
    const details=document.createElement('details'); details.className='mc-row mc-'+color(row); details.id='mc-'+row.id;
    const head=document.createElement('summary');
-   head.innerHTML='<span class="mc-dot" aria-hidden="true"></span><span class="mc-heading"><span class="mc-name">'+
-    render(row.title,0,[],null).replace(/^<p>|<\/p>\s*$/g,'')+'</span><span class="mc-status">'+
-    esc(summary(row))+(row.mandatory?' · Обязательный':'')+(row.colloquium?' · Коллоквиум':'')+
-    '</span></span><span class="mc-chevron" aria-hidden="true">⌄</span>';
+   const v=row.variants;
+   const version=(label,item)=>'<span class="mc-version mc-v-'+item.state+'"><i aria-hidden="true">'+statusText(item)+'</i>'+label+'</span>';
+   const versions=row.type==='definition'?version('Текст',v.definition):version('Кратко',v.short)+version('Полно',v.full);
+   head.innerHTML='<span class="mc-number">'+String(row.number).padStart(2,'0')+'</span>'+
+    '<span class="mc-heading"><span class="mc-name">'+render(row.title,0,[],null).replace(/^<p>|<\/p>\s*$/g,'')+'</span>'+
+    (row.mandatory?'<span class="mc-tags"><span>Обязательный</span></span>':'')+
+    '</span><span class="mc-versions">'+versions+'</span><span class="mc-chevron" aria-hidden="true"></span>';
    const panel=document.createElement('div'); panel.className='mc-panel';
-   details.append(head,panel); list.append(details);
+   details.append(head,panel); group.querySelector('.mc-group-rows').append(details);
    let active=row.type==='definition'?'definition':row.variants.short.state==='ready'?'short':'full';
    function show() {
     panel.replaceChildren();
@@ -433,6 +450,9 @@ function matanCatalogPage(route) {
     if(details.open) {show(); typesetMath(head)}
     else panel.replaceChildren();
    });
+  }
+  if(!filtered.length) {
+   const empty=document.createElement('p'); empty.className='mc-empty'; empty.textContent='Билеты не найдены. Измените запрос или фильтры.'; list.append(empty);
   }
   typesetMath(list);
  }
