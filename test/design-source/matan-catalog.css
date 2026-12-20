@@ -1,0 +1,30 @@
+/* Compact exam catalog */
+.mc-intro,.mc-count,.mc-status,.mc-note{color:var(--muted,#aab9c7)}
+.mc-intro{margin:0 0 1.2rem}
+.mc-controls{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin:1rem 0}
+.mc-search,.mc-controls button,.mc-version-tabs button{font:inherit;color:inherit;background:#1b2833;border:1px solid #354554;border-radius:9px;padding:.5rem .75rem}
+.mc-search{min-width:12rem;flex:1}
+.mc-tabs,.mc-version-tabs{display:flex;gap:.35rem;flex-wrap:wrap}
+.mc-controls button,.mc-version-tabs button,.mc-map{cursor:pointer}
+.mc-controls button[aria-pressed=true],.mc-version-tabs button[aria-pressed=true]{background:#304657;border-color:#7896ac}
+.mc-controls label{font-size:.9rem;white-space:nowrap;display:flex;align-items:center;gap:.3rem}
+.mc-count{font-size:.85rem;margin:.5rem 0}
+.mc-list{display:grid;gap:.45rem}
+.mc-row{border:1px solid #354554;border-left:3px solid #52616c;border-radius:9px;background:#1a252e;overflow:hidden}
+.mc-row.mc-ready{border-left-color:#77ba8a}
+.mc-row.mc-partial{border-left-color:#dfb658}
+.mc-row>summary{list-style:none;display:flex;align-items:center;gap:.7rem;padding:.7rem .85rem;cursor:pointer}
+.mc-row>summary::-webkit-details-marker{display:none}
+.mc-row>summary:focus-visible,.mc-controls button:focus-visible{outline:2px solid #97c5e5;outline-offset:-2px}
+.mc-dot{width:.65rem;height:.65rem;border-radius:50%;background:#687782;flex:none}
+.mc-ready .mc-dot{background:#77ba8a}.mc-partial .mc-dot{background:#dfb658}
+.mc-heading{display:grid;gap:.2rem;flex:1;min-width:0}
+.mc-name{font-weight:650;overflow-wrap:anywhere;line-height:1.35}
+.mc-status{font-size:.8rem;line-height:1.35}
+.mc-chevron{color:#9eafbc;transition:transform .15s}
+.mc-row[open] .mc-chevron{transform:rotate(180deg)}
+.mc-panel{border-top:1px solid #354554;padding:1rem;min-width:0}
+.mc-version-tabs{margin-bottom:1rem}
+.mc-body{max-width:none;overflow-wrap:anywhere}
+.mc-footer{margin:1rem 0}
+@media(max-width:600px){.mc-controls{gap:.5rem}.mc-search{flex-basis:100%}.mc-panel{padding:.75rem}.mc-row>summary{padding:.65rem}}
