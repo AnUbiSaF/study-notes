@@ -7,7 +7,7 @@ source=Path(__file__).resolve().parent
 def source_file(name):
  p=source/name
  return p if p.exists() else source/('study-refresh-'+name)
-inputs={name:source_file(name).read_bytes() for name in ('build.py','reader.css','reader.js')}
+inputs={name:source_file(name).read_bytes() for name in ('build.py','reader.css','reader.js','matan-catalog.js','matan-catalog.css','install-matan-catalog.py')}
 assets=('unified-assets','unified-data')
 manifest=json.loads((root/'subjects.json').read_text())
 dest=root/'test'
@@ -21,7 +21,7 @@ for rel in [*assets,*ids,'subjects.json','updates.json','index.html','favicon.ic
 for p in root.iterdir():
  if p.is_dir() and re.search('[а-я]',p.name) and (p/'index.html').is_file():shutil.copytree(p,dest/p.name)
 out=dest/'design-source';out.mkdir()
-for name in ['build.py','reader.css','reader.js']:
+for name in ['build.py','reader.css','reader.js','matan-catalog.js','matan-catalog.css','install-matan-catalog.py']:
  (out/name).write_bytes(inputs[name])
 css=(out/'reader.css').read_text()
 (dest/'unified-assets/style.css').open('a').write('\n'+css+'\n')
@@ -62,3 +62,6 @@ for p in (dest/'unified-data').glob('*.json'):
  assert p.read_bytes()==(root/'unified-data'/p.name).read_bytes()
 assert not (dest/'ticket-preview').exists() and not (dest/'scripts').exists()
 print('Validated', len(ids), 'unaltered production data bundles')
+
+import subprocess
+subprocess.run(['python3', str(out/'install-matan-catalog.py')], check=True)
