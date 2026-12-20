@@ -174,3 +174,32 @@
  padding:.1rem .42rem; border-radius:5px; font-size:.68rem; font-weight:550;
 }
 .mc-row > summary { min-height:3.5rem }
+/* Keep the expanded reading surface close to the text on wide screens. */
+.mc-catalog { max-width:940px; margin-inline:auto }
+.mc-panel { padding:1.2rem clamp(1rem,3vw,2rem) 1.6rem }
+.mc-body { max-width:none; width:100% }
+.mc-body :is(p,ul,ol):not(:has(mjx-container[display=true])) { max-width:76ch }
+/* The same restrained blue accent marks the mathematical statement throughout. */
+.mc-body :is(.exam-stage,.callout-block).exam-stage-statement {
+ margin:1rem 0; padding:.9rem 1.05rem; border:1px solid #385366;
+ border-left:3px solid #8bb5cf; border-radius:8px; background:#20313e;
+}
+.mc-body .exam-stage-support {
+ margin:1rem 0; padding:.7rem 1rem; border:0; border-left:2px solid #526b7d;
+ border-radius:0 7px 7px 0; background:#1b2933;
+}
+.mc-body :is(.exam-stage,.callout-block).exam-stage-proof {
+ margin:1.25rem 0; padding:.9rem 0 0; border:0; border-top:1px solid #384752;
+ border-radius:0; background:transparent;
+}
+.mc-body :is(.exam-stage-title,.callout-block-title) {
+ display:block; margin:0 0 .55rem; color:#bcd8e9; font-weight:700; font-size:.94rem;
+}
+.mc-body .exam-stage-proof > .exam-stage-title { color:#e0eaf1 }
+.mc-body .exam-stage > :first-child { margin-top:0 }
+.mc-body .exam-stage > :last-child { margin-bottom:0 }
+@media(max-width:680px) {
+ .mc-panel { padding:.85rem .75rem 1.2rem }
+ .mc-body :is(.exam-stage,.callout-block).exam-stage-statement,
+ .mc-body .exam-stage-support { padding:.65rem .75rem }
+}
