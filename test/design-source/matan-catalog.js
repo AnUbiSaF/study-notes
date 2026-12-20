@@ -129,6 +129,7 @@ function matanCatalogPage(route) {
     }
     const variant=row.variants[active], body=document.createElement('div');
     body.className='prose exam-ticket-prose mc-body';
+    body.dataset.catalogKind=row.type;
     if(variant.source && variant.source.body.trim()) {
      body.innerHTML=render(variant.source.body,0,[],variant.source.doc);
      // Embedded source notes belong in the expanded row without another disclosure.

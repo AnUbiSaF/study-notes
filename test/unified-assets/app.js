@@ -136,8 +136,10 @@ function styleExamTicketStages(root) {
   const kind = title && examStageKind(title.textContent);
   if (kind) block.classList.add('exam-stage-' + kind);
  }
- for (const body of root.querySelectorAll('.callout-body, details.definition .embedded-inline')) {
-  const definition = Boolean(body.closest('details.definition'));
+ const stageRoots=Array.from(root.querySelectorAll('.callout-body, details.definition .embedded-inline'));
+ if(root.classList.contains('mc-body')) stageRoots.unshift(root);
+ for (const body of stageRoots) {
+  const definition = Boolean(body.closest('details.definition') || body.matches('.mc-body[data-catalog-kind="definition"]'));
   let stage;
   for (const node of Array.from(body.children)) {
    const label = node.matches('p') && node.firstElementChild;
@@ -425,6 +427,7 @@ function matanCatalogPage(route) {
     }
     const variant=row.variants[active], body=document.createElement('div');
     body.className='prose exam-ticket-prose mc-body';
+    body.dataset.catalogKind=row.type;
     if(variant.source && variant.source.body.trim()) {
      body.innerHTML=render(variant.source.body,0,[],variant.source.doc);
      // Embedded source notes belong in the expanded row without another disclosure.
