@@ -51,7 +51,7 @@ function portalFavoritesPage(){setCrumb(['ТП26','Избранное']);content
 function renderExamCards(){
  var exams=[
   {id:'algebra',category:'Экзамен',kind:'Экзамен',title:'Алгебра и теория чисел',ready:0,total:46,note:'Ориентир за 2024 год · ответы в билетах не добавлены'},
-  {id:'matan',category:'Экзамен',kind:'Экзамен',title:'Математический анализ',ready:102,total:105,note:'45 определений и 57 полных теорем · кратких версий готово 57 из 60'},
+  {id:'matan',category:'Экзамен',kind:'Экзамен',title:'Математический анализ',ready:102,total:107,note:'45 определений и 57 полных теорем · кратких версий готово 57 из 60'},
   {id:'topology',category:null,kind:'Экзамен',title:'Топология и геометрия',ready:null,total:null,note:'Список билетов пока не добавлен'},
   {id:'informatics',category:'Билеты',kind:'Зачёт-экзамен',title:'Информатика и основы программирования',ready:15,total:40,note:'Подготовлены отдельные билеты'},
   {id:'cpp',category:'Билеты',kind:'Билеты',title:'Факультатив по C++',ready:(manifest.find(s=>s.id==='cpp')?.documentsIndex||[]).filter(d=>d.path.startsWith('Билеты C++/Полные/')).length,total:13,note:'Полные и краткие версии билетов'}
