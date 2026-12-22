@@ -6,7 +6,7 @@ function findDoc(t,source){var target=t.split('#')[0].replace(/\\/g,'/').replace
 function chooseDoc(matches,source){if(matches.length<=1)return matches[0]||null;if(source){function score(d){var a=source.path.split('/'),b=d.path.split('/'),n=0;for(var i=0;i<Math.min(a.length,b.length);i++){if(a[i]!==b[i])break;n++}var archived=source.path.toLowerCase().indexOf('- архив')>=0=== (d.path.toLowerCase().indexOf('- архив')>=0);return n*2+(archived?1:0)}var sorted=matches.slice().sort(function(a,b){return score(b)-score(a)});return score(sorted[0])!==score(sorted[1])?sorted[0]:null}return null}
 function headingKey(x){return x.normalize('NFKC').toLowerCase().replace(/\\[a-zA-Z]+/g,'').replace(/[^\p{L}\p{N}]/gu,'')}
 function section(d,a){if(!d)return'';if(!a)return d.content;var lines=d.content.split('\n');if(a.charAt(0)==='^'){var id=a.slice(1),bi=lines.findIndex(function(l){return l.trim()==='^'+id});if(bi<0)return null;var end=bi;while(end>0&&!lines[end-1].trim())end--;if(end===0)return null;var start=end-1;if(lines[start].trim().startsWith('>')){while(start>0){var prev=lines[start-1];if(prev.trim().startsWith('>'))start--;else if(!prev.trim()&&start>1&&lines[start-2].trim().startsWith('>'))start--;else break}}else{while(start>0&&lines[start-1].trim()&&!/^#{1,6}\s+/.test(lines[start-1]))start--}return lines.slice(start,end).join('\n')}var wanted=headingKey(a),i=lines.findIndex(function(l){return /^#{1,6}\s+/.test(l)&&headingKey(l.replace(/^#{1,6}\s+/,''))===wanted});if(i<0)return null;var lv=lines[i].match(/^#+/)[0].length,j=i+1;for(;j<lines.length;j++){var h=lines[j].match(/^(#{1,6})\s+/);if(h&&h[1].length<=lv)break}return lines.slice(i+1,j).join('\n')}
-function imagePath(target,sourceDoc){target=target.split('|')[0].replace(/\\/g,'/').normalize('NFC');try{if(/^https?:\/\//i.test(target))target=decodeURIComponent(new URL(target).pathname);else target=decodeURIComponent(target)}catch(e){}target=target.split(/[?#]/)[0];var subjectPrefix=subject.directory+'/';if(target.indexOf(subjectPrefix)===0)target=target.slice(subjectPrefix.length);var parent=sourceDoc?sourceDoc.path.split('/').slice(0,-1).join('/'):'',candidates=[];function clean(p){var out=[];p.split('/').forEach(function(part){if(!part||part==='.')return;if(part==='..')out.pop();else out.push(part)});return out.join('/')}candidates.push(clean(parent+'/'+target),clean(target));var p=candidates.find(function(x){return payload.assets.indexOf(x)>=0});if(!p){var matches=payload.assets.filter(function(x){return x.split('/').pop()===target.split('/').pop()});if(matches.length===1)p=matches[0]}if(!p){var key=function(x){return x.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'')},alias=key(target.split('/').pop().replace(/\.[^.]+$/,'').replace(/^lecture-\d+-/i,'')),matches=payload.assets.filter(function(x){return key(x.split('/').pop().replace(/\.[^.]+$/,''))===alias});if(matches.length===1)p=matches[0]}if(p&&subject.id==='matan'&&lockedFiles.has(p))return lockedFiles.get(p);return p?base+'unified-assets/'+encodeURIComponent(subject.id)+'/'+p.split('/').map(encodeURIComponent).join('/'):null}
+function imagePath(target,sourceDoc){target=target.split('|')[0].replace(/\\/g,'/').normalize('NFC');try{if(/^https?:\/\//i.test(target))target=decodeURIComponent(new URL(target).pathname);else target=decodeURIComponent(target)}catch(e){}target=target.split(/[?#]/)[0];var subjectPrefix=subject.directory+'/';if(target.indexOf(subjectPrefix)===0)target=target.slice(subjectPrefix.length);var parent=sourceDoc?sourceDoc.path.split('/').slice(0,-1).join('/'):'',candidates=[];function clean(p){var out=[];p.split('/').forEach(function(part){if(!part||part==='.')return;if(part==='..')out.pop();else out.push(part)});return out.join('/')}candidates.push(clean(parent+'/'+target),clean(target));var p=candidates.find(function(x){return payload.assets.indexOf(x)>=0});if(!p){var matches=payload.assets.filter(function(x){return x.split('/').pop()===target.split('/').pop()});if(matches.length===1)p=matches[0]}if(!p){var key=function(x){return x.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'')},alias=key(target.split('/').pop().replace(/\.[^.]+$/,'').replace(/^lecture-\d+-/i,'')),matches=payload.assets.filter(function(x){return key(x.split('/').pop().replace(/\.[^.]+$/,''))===alias});if(matches.length===1)p=matches[0]}return p?base+'unified-assets/'+encodeURIComponent(subject.id)+'/'+p.split('/').map(encodeURIComponent).join('/'):null}
 function render(raw,depth,wikiSlots,sourceDoc){
 depth=depth||0;wikiSlots=wikiSlots||[];sourceDoc=sourceDoc||currentDoc;
 if(depth>5)return esc(raw);raw=raw.replace(/^---[\s\S]*?---\s*/,'');if(depth===0&&sourceDoc){var first=raw.match(/^# ([^\n]+)\n/);if(first&&headingKey(first[1].replace(/№/g,''))===headingKey(sourceDoc.title.replace(/№/g,'')))raw=raw.slice(first[0].length).replace(/^\s+/,'')}raw=raw.replace(/\n*---\s*\n+→ \[\[[^\]]+\|Следующий материал\]\]\s*$/,'');
@@ -40,36 +40,6 @@ function savedItemMarkup(item){if(item.type==='section')return'<div class="saved
 function renderStudyPanel(){var last=studyState.lastRead&&studyDocExists(studyState.lastRead)?studyState.lastRead:null,favorites=studyFavorites();var resume=last?'<a class="resume-card" href="'+studyDocUrl(last)+'"><span class="resume-mark">↗</span><span><small>ПРОДОЛЖИТЬ ЧТЕНИЕ</small><b>'+esc(last.title)+'</b><em>'+esc(last.subjectTitle||'ТП26')+' · сохранена позиция</em></span></a>':'<div class="personal-empty">Открой любой материал — здесь появится быстрый переход к последнему месту чтения.</div>';var saved=favorites.length?'<div class="saved-list">'+favorites.map(savedItemMarkup).join('')+'</div>':'<div class="personal-empty">Пока ничего не сохранено. Добавь страницу или раздел в избранное.</div>';return'<section class="personal-area"><div class="personal-heading"><div><div class="eyebrow">ТВОЁ МЕСТО</div><h2>Продолжить чтение</h2></div><small>Хранится только в этом браузере</small></div><div class="personal-grid"><div class="personal-panel"><h3>Последний материал</h3>'+resume+'</div><div class="personal-panel"><h3>Избранное</h3>'+saved+'</div></div></section>'}
 function wireSavedRemovals(root,afterRemove){root.querySelectorAll('[data-remove-favorite]').forEach(function(button){button.onclick=function(){removeStudyFavorite(button.dataset.removeFavorite,button.dataset.savedPath,button.dataset.removeType,button.dataset.removeCategory);if(afterRemove)afterRemove()}})}
 var subjectId=document.body.dataset.subject||'';
-var lockedMatan=null, lockedFiles=new Map();
-async function unlockMatan(){
- const decode=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
- const response=await fetch(base+'matan-locked.json',{cache:'no-store'});
- if(!response.ok)throw Error('Не удалось загрузить зашифрованные материалы');
- const box=await response.json();
- document.body.innerHTML='<main style="max-width:420px;margin:12vh auto;padding:24px;color:inherit"><h1>Матан</h1><p>Введите пароль для доступа к материалам.</p><form id="unlock-form"><input id="unlock-password" type="password" autocomplete="current-password" required placeholder="Пароль" style="width:100%;padding:12px;border-radius:8px"><button style="margin-top:12px;padding:12px 20px" type="submit">Открыть</button><p id="unlock-error" role="alert"></p></form><a href="'+base+'">← К предметам</a></main>';
- await new Promise(resolve=>{
-  document.getElementById('unlock-form').addEventListener('submit',async e=>{
-   e.preventDefault();const button=e.currentTarget.querySelector('button');button.disabled=true;
-   try{
-    const pass=document.getElementById('unlock-password').value;
-    const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
-    const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:decode(box.salt),iterations:600000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['decrypt']);
-    const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:decode(box.iv)},key,decode(box.ciphertext));
-    lockedMatan=JSON.parse(new TextDecoder().decode(plain));
-    for(const [name,data] of Object.entries(lockedMatan.files)){
-     const ext=name.split('.').pop().toLowerCase(),type=({svg:'image/svg+xml',pdf:'application/pdf',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',webp:'image/webp'})[ext]||'application/octet-stream';
-     lockedFiles.set(name,URL.createObjectURL(new Blob([decode(data)],{type})));
-    }
-    const idx=manifest.findIndex(s=>s.id==='matan');manifest[idx]=lockedMatan.subject;
-    document.body.innerHTML=originalBody;resolve();
-   }catch(err){document.getElementById('unlock-error').textContent='Неверный пароль или ошибка расшифровки.';button.disabled=false}
-  });
- });
-}
-var originalBody=document.body.innerHTML;
-if(subjectId==='matan')await unlockMatan();
-
-
 var subject=manifest.find(function(s){return s.id===subjectId});
 var nav=document.getElementById('nav'),content=document.getElementById('content'),crumb=document.getElementById('crumb');
 var portalLink=document.getElementById('portal-link');portalLink.href=base;
@@ -104,7 +74,7 @@ function renderPortal(){
 }
 if(!subject){renderPortal();window.addEventListener('hashchange',renderPortal);return}
 document.title=subject.title+' · ТП26';document.getElementById('brand-sub').textContent=subject.title;document.getElementById('side-title').textContent=subject.title.toUpperCase();
-var payload=subject.id==='matan'?lockedMatan.data:await fetch(base+'unified-data/'+encodeURIComponent(subject.id)+'.json?v='+releaseVersion,{cache:'no-store'}).then(function(r){if(!r.ok)throw Error('data bundle: '+r.status);return r.json()});
+var payload=await fetch(base+'unified-data/'+encodeURIComponent(subject.id)+'.json?v='+releaseVersion,{cache:'no-store'}).then(function(r){if(!r.ok)throw Error('data bundle: '+r.status);return r.json()});
 var docs=payload.docs.filter(function(d){return !isExcludedStudyPath(d.path)}),visible=docs.filter(function(d){return !d.hidden}),map=new Map(docs.map(function(d){return[d.path,d]})),titles=new Map();
 docs.forEach(function(d){if(!titles.has(d.title))titles.set(d.title,d)});
 var categories=(subject.categories||[]).filter(function(c){return !['Темы','Контрольные'].includes(c)}),currentDoc=null;

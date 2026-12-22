@@ -1,0 +1,36 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="472.86" viewBox="0 0 700 331" role="img">
+<rect x="0.5" y="0.5" width="699" height="330" rx="12" fill="#1b2330" />
+<g font-family="Arial, DejaVu Sans, sans-serif">
+<text x="20" y="27" font-size="15" fill="#cbd5e1" text-anchor="start">Ветвь I</text>
+<path d="M 85 70 H 638" stroke="#cbd5e1" stroke-width="1.6" fill="none" />
+<path d="M 631 66 L 638 70 L 631 74" stroke="#cbd5e1" stroke-width="1.5" fill="none" />
+<circle cx="85" cy="70" r="5" fill="#1b2330" stroke="#cbd5e1" stroke-width="1.6" />
+<text x="85" y="94" font-size="15" fill="#cbd5e1" text-anchor="middle">0</text>
+<text x="361.5" y="57" font-size="24" fill="#fb7185" text-anchor="middle">−</text>
+<text x="668" y="75" font-size="15" fill="#cbd5e1" text-anchor="middle">x</text>
+<path d="M 20 111 H 680" stroke="#334155" stroke-width="1" />
+<text x="20" y="132" font-size="15" fill="#cbd5e1" text-anchor="start">Ветвь II</text>
+<path d="M 58 175 H 610" stroke="#cbd5e1" stroke-width="1.6" fill="none" />
+<path d="M 65 171 L 58 175 L 65 179" stroke="#cbd5e1" stroke-width="1.5" fill="none" />
+<circle cx="280" cy="175" r="5" fill="#cbd5e1" stroke="#cbd5e1" stroke-width="1.6" />
+<text x="280" y="199" font-size="15" fill="#cbd5e1" text-anchor="middle">0</text>
+<circle cx="610" cy="175" r="5" fill="#1b2330" stroke="#cbd5e1" stroke-width="1.6" />
+<text x="610" y="199" font-size="15" fill="#cbd5e1" text-anchor="middle">∛4</text>
+<text x="169.0" y="162" font-size="24" fill="#fb7185" text-anchor="middle">−</text>
+<text x="445.0" y="162" font-size="24" fill="#4ade80" text-anchor="middle">+</text>
+<text x="668" y="180" font-size="15" fill="#cbd5e1" text-anchor="middle">x</text>
+<path d="M 20 216 H 680" stroke="#334155" stroke-width="1" />
+<text x="20" y="237" font-size="15" fill="#cbd5e1" text-anchor="start">Ветвь III</text>
+<path d="M 85 280 H 610" stroke="#cbd5e1" stroke-width="1.6" fill="none" />
+<circle cx="85" cy="280" r="5" fill="#1b2330" stroke="#cbd5e1" stroke-width="1.6" />
+<text x="85" y="304" font-size="15" fill="#cbd5e1" text-anchor="middle">0</text>
+<circle cx="350" cy="280" r="5" fill="#cbd5e1" stroke="#cbd5e1" stroke-width="1.6" />
+<text x="350" y="304" font-size="15" fill="#cbd5e1" text-anchor="middle">∛2</text>
+<circle cx="610" cy="280" r="5" fill="#1b2330" stroke="#cbd5e1" stroke-width="1.6" />
+<text x="610" y="304" font-size="15" fill="#cbd5e1" text-anchor="middle">∛4</text>
+<text x="217.5" y="267" font-size="24" fill="#4ade80" text-anchor="middle">+</text>
+<text x="480.0" y="267" font-size="24" fill="#fb7185" text-anchor="middle">−</text>
+<text x="668" y="285" font-size="15" fill="#cbd5e1" text-anchor="middle">x</text>
+</g>
+</svg>

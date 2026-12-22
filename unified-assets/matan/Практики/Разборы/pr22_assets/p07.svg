@@ -1,0 +1,29 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="322.86" viewBox="0 0 700 226" role="img">
+<rect x="0.5" y="0.5" width="699" height="225" rx="12" fill="#1b2330" />
+<g font-family="Arial, DejaVu Sans, sans-serif">
+<text x="20" y="27" font-size="15" fill="#cbd5e1" text-anchor="start">Верхняя ветвь</text>
+<path d="M 85 70 H 610" stroke="#cbd5e1" stroke-width="1.6" fill="none" />
+<circle cx="85" cy="70" r="5" fill="#cbd5e1" stroke="#cbd5e1" stroke-width="1.6" />
+<text x="85" y="94" font-size="15" fill="#cbd5e1" text-anchor="middle">−1</text>
+<circle cx="350" cy="70" r="5" fill="#1b2330" stroke="#cbd5e1" stroke-width="1.6" />
+<text x="350" y="94" font-size="15" fill="#cbd5e1" text-anchor="middle">0</text>
+<circle cx="610" cy="70" r="5" fill="#cbd5e1" stroke="#cbd5e1" stroke-width="1.6" />
+<text x="610" y="94" font-size="15" fill="#cbd5e1" text-anchor="middle">1</text>
+<text x="217.5" y="57" font-size="24" fill="#4ade80" text-anchor="middle">+</text>
+<text x="480.0" y="57" font-size="24" fill="#fb7185" text-anchor="middle">−</text>
+<text x="668" y="75" font-size="15" fill="#cbd5e1" text-anchor="middle">x</text>
+<path d="M 20 111 H 680" stroke="#334155" stroke-width="1" />
+<text x="20" y="132" font-size="15" fill="#cbd5e1" text-anchor="start">Нижняя ветвь</text>
+<path d="M 85 175 H 610" stroke="#cbd5e1" stroke-width="1.6" fill="none" />
+<circle cx="85" cy="175" r="5" fill="#cbd5e1" stroke="#cbd5e1" stroke-width="1.6" />
+<text x="85" y="199" font-size="15" fill="#cbd5e1" text-anchor="middle">−1</text>
+<circle cx="350" cy="175" r="5" fill="#1b2330" stroke="#cbd5e1" stroke-width="1.6" />
+<text x="350" y="199" font-size="15" fill="#cbd5e1" text-anchor="middle">0</text>
+<circle cx="610" cy="175" r="5" fill="#cbd5e1" stroke="#cbd5e1" stroke-width="1.6" />
+<text x="610" y="199" font-size="15" fill="#cbd5e1" text-anchor="middle">1</text>
+<text x="217.5" y="162" font-size="24" fill="#fb7185" text-anchor="middle">−</text>
+<text x="480.0" y="162" font-size="24" fill="#4ade80" text-anchor="middle">+</text>
+<text x="668" y="180" font-size="15" fill="#cbd5e1" text-anchor="middle">x</text>
+</g>
+</svg>
