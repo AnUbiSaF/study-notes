@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="208" viewBox="0 0 640 208"><g font-family="Arial, sans-serif" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(0 0)">
+<text x="155" y="16" font-size="12" text-anchor="middle" fill="#c9d2e0">A и B не пересекаются</text>
+<rect x="14" y="25" width="286" height="155" fill="none" stroke="#718096" stroke-dasharray="4 4"/>
+<circle cx="94" cy="101" r="38" fill="#73a9ea" fill-opacity=".09" stroke="#73a9ea" stroke-width="1.5"/>
+<circle cx="224" cy="66" r="34" fill="#c9d2e0" fill-opacity=".06" stroke="#c9d2e0" stroke-width="1.5"/>
+<defs><clipPath id="b1"><circle cx="224" cy="66" r="34"/></clipPath></defs>
+<g clip-path="url(#b1)">
+<path d="M 94 101 L 544 101 L 483.7114317029974 -123.99999999999997 Z" fill="#e7b65d" fill-opacity=".7"/>
+<path d="M 94 101 L -356 101 L -295.7114317029974 326.0 Z" fill="#73a9ea" fill-opacity=".65"/>
+</g>
+<line x1="14" y1="101" x2="300" y2="101" stroke="#65c4a4" stroke-width="1.5"/>
+<line x1="14" y1="147.19" x2="225.64" y2="25" stroke="#73a9ea" stroke-width="1.5"/>
+<circle cx="94" cy="101" r="3" fill="#f3f4f6"/>
+<g font-size="13" fill="#c9d2e0">
+<text x="64" y="83">A</text>
+<text x="232" y="50">B</text>
+<text x="99" y="116">P</text>
+<text x="281" y="95" fill="#65c4a4">lψ</text>
+<text x="230.64" y="38" fill="#73a9ea">lφ</text>
+<text x="225" y="86" text-anchor="middle" fill="#ffe1a0" font-weight="bold">s₁</text>
+<text x="28" y="152" text-anchor="middle" fill="#a9d2ff" font-weight="bold">s₂ = 0</text>
+</g>
+</g><g transform="translate(320 0)">
+<text x="155" y="16" font-size="12" text-anchor="middle" fill="#c9d2e0">A и B пересекаются</text>
+<rect x="14" y="25" width="286" height="155" fill="none" stroke="#718096" stroke-dasharray="4 4"/>
+<circle cx="94" cy="101" r="38" fill="#73a9ea" fill-opacity=".09" stroke="#73a9ea" stroke-width="1.5"/>
+<circle cx="118" cy="98" r="63" fill="#c9d2e0" fill-opacity=".06" stroke="#c9d2e0" stroke-width="1.5"/>
+<defs><clipPath id="b2"><circle cx="118" cy="98" r="63"/></clipPath></defs>
+<g clip-path="url(#b2)">
+<path d="M 94 101 L 544 101 L 483.7114317029974 -123.99999999999997 Z" fill="#e7b65d" fill-opacity=".7"/>
+<path d="M 94 101 L -356 101 L -295.7114317029974 326.0 Z" fill="#73a9ea" fill-opacity=".65"/>
+</g>
+<line x1="14" y1="101" x2="300" y2="101" stroke="#65c4a4" stroke-width="1.5"/>
+<line x1="14" y1="147.19" x2="225.64" y2="25" stroke="#73a9ea" stroke-width="1.5"/>
+<circle cx="94" cy="101" r="3" fill="#f3f4f6"/>
+<g font-size="13" fill="#c9d2e0">
+<text x="64" y="83">A</text>
+<text x="165" y="61">B</text><text x="120" y="52" text-anchor="middle" fill="#c9d2e0">L</text><text x="125" y="145" text-anchor="middle" fill="#c9d2e0">R</text>
+<text x="99" y="116">P</text>
+<text x="281" y="95" fill="#65c4a4">lψ</text>
+<text x="230.64" y="38" fill="#73a9ea">lφ</text>
+<text x="152" y="91" text-anchor="middle" fill="#ffe1a0" font-weight="bold">s₁</text>
+<text x="65" y="112" text-anchor="middle" fill="#a9d2ff" font-weight="bold">s₂</text>
+</g>
+</g></g></svg>
