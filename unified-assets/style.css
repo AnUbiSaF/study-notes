@@ -388,3 +388,8 @@ button.cpp-ticket-card:hover{border-color:#83c9c4}
   color: #c4d6e3;
   font-size: .98em;
 }
+
+body[data-subject="informatics"] .hero {
+ background: linear-gradient(90deg,rgba(17,25,34,.97) 0%,rgba(17,25,34,.87) 40%,rgba(17,25,34,.22) 100%), url("./informatics/hero-chat.png") center right / cover no-repeat;
+}
+body[data-subject="informatics"] .hero::after { display:none; }
