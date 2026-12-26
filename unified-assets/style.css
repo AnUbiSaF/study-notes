@@ -403,3 +403,12 @@ body[data-subject="informatics"] .hero h1, body[data-subject="informatics"] .her
   padding-bottom: calc(76% + 20px);
  }
 }
+
+/* Compact ticket index for informatics */
+.info-ticket-list{display:grid;gap:6px;margin:16px 0 28px}
+.info-ticket-row{display:grid;grid-template-columns:38px minmax(0,1fr) auto 18px;align-items:center;gap:12px;width:100%;text-align:left;padding:11px 14px;border:1px solid #34424e;border-radius:9px;background:#1a2530;color:#dce6ee;cursor:pointer}
+.info-ticket-row:hover,.info-ticket-row:focus-visible{border-color:#729ca9;background:#21313b}
+.info-ticket-number,.info-ticket-state{font:12px var(--mono);color:#98b0bf}
+.info-ticket-row strong{font:600 15px var(--sans)}
+.info-ticket-state{white-space:nowrap}
+@media(max-width:520px){.info-ticket-row{grid-template-columns:28px minmax(0,1fr) auto;gap:7px;padding:10px}.info-ticket-row>span:last-child{display:none}.info-ticket-state{font-size:10px}}
