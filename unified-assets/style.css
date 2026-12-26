@@ -390,8 +390,16 @@ button.cpp-ticket-card:hover{border-color:#83c9c4}
 }
 
 body[data-subject="informatics"] .hero {
- background: linear-gradient(90deg,rgba(17,25,34,.62) 0%,rgba(17,25,34,.30) 40%,rgba(17,25,34,.03) 100%), url("./informatics/hero-chat.png") center right / cover no-repeat;
+ background: #111922 url("./informatics/hero-chat.png") right center / auto 100% no-repeat;
 }
 body[data-subject="informatics"] .hero::after { display:none; }
-
-body[data-subject="informatics"] .hero h1, body[data-subject="informatics"] .hero p { text-shadow: 0 2px 6px #101820, 0 0 12px #101820; }
+body[data-subject="informatics"] .hero h1, body[data-subject="informatics"] .hero p {
+ text-shadow: 0 2px 6px #101820, 0 0 12px #101820;
+}
+@media (max-width: 760px) {
+ body[data-subject="informatics"] .hero {
+  background-size: 100% auto;
+  background-position: center bottom;
+  padding-bottom: calc(76% + 20px);
+ }
+}
