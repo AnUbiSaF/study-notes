@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="344" viewBox="0 0 720 344" role="img" aria-labelledby="title desc">
+  <title id="title">Устройство операционной системы</title>
+  <desc id="desc">Приложения обращаются к ядру через библиотеки или напрямую. Службы и оболочка тоже используют ядро. Все четыре компонента находятся внутри границы операционной системы.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#b5cce7"/>
+    </marker>
+  </defs>
+  <rect width="720" height="344" rx="10" fill="#182230"/>
+  <g font-family="Arial, sans-serif" font-size="17" text-anchor="middle" fill="#eef4fc">
+    <rect x="250" y="12" width="426" height="40" rx="7" fill="#304b66" stroke="#9abce2"/>
+    <text x="463" y="38">Пользовательские приложения</text>
+    <rect x="16" y="72" width="688" height="218" rx="9" fill="#202f40" stroke="#9abce2" stroke-width="2"/>
+    <text x="30" y="95" font-size="16" font-weight="600" text-anchor="start">Операционная система</text>
+    <g fill="#345267" stroke="#9abce2">
+      <rect x="42" y="116" width="160" height="48" rx="6"/>
+      <rect x="222" y="116" width="204" height="48" rx="6"/>
+      <rect x="446" y="116" width="144" height="48" rx="6"/>
+    </g>
+    <text x="122" y="146">Службы</text>
+    <text x="324" y="146">Системные библиотеки</text>
+    <text x="518" y="146">Оболочка</text>
+    <rect x="42" y="236" width="634" height="38" rx="6" fill="#435c81" stroke="#b4caf0"/>
+    <text x="359" y="260" font-weight="600">Ядро</text>
+    <rect x="190" y="302" width="340" height="32" rx="6" fill="#3e514f" stroke="#a8d1c5"/>
+    <text x="360" y="324">Аппаратное обеспечение</text>
+    <g fill="none" stroke="#b5cce7" stroke-width="2" marker-end="url(#arrow)">
+      <path d="M324 52 V115"/>
+      <path d="M122 164 V235"/>
+      <path d="M324 164 V235"/>
+      <path d="M518 164 V235"/>
+      <path d="M650 52 V235"/>
+      <path d="M360 274 V301"/>
+    </g>
+    <text x="640" y="196" font-size="14" text-anchor="end" fill="#d5e4f6"><tspan x="640">системный</tspan><tspan x="640" dy="16">вызов</tspan></text>
+  </g>
+</svg>
