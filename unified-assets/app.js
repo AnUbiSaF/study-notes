@@ -1,3 +1,22 @@
+(function initSidebarToggle(){
+ var key='study-notes-sidebar-hidden',button=document.createElement('button');
+ button.type='button';button.className='sidebar-toggle';
+ button.setAttribute('aria-controls','site-sidebar');
+ var sidebar=document.querySelector('.sidebar'),bar=document.querySelector('.topbar');
+ if(!sidebar||!bar)return;
+ sidebar.id='site-sidebar';
+ button.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>';
+ function apply(hidden){
+  document.documentElement.classList.toggle('sidebar-hidden',hidden);
+  button.setAttribute('aria-expanded',String(!hidden));
+  button.setAttribute('aria-label',hidden?'Показать боковую панель':'Скрыть боковую панель');
+  button.title=hidden?'Показать боковую панель':'Скрыть боковую панель';
+ }
+ var hidden=false;try{hidden=localStorage.getItem(key)==='true'}catch(e){}
+ apply(hidden);
+ button.onclick=function(){hidden=!hidden;apply(hidden);try{localStorage.setItem(key,String(hidden))}catch(e){}};
+ bar.prepend(button);
+})();
 (async function(){
 var appScript=document.currentScript||Array.prototype.slice.call(document.scripts).find(function(s){return (s.src||s.getAttribute('src')||'').indexOf('unified-assets/app.js')>=0});function siteBase(){var style=document.querySelector('link[href*="unified-assets/style.css"]');try{if(style&&style.href)return new URL('../',style.href).href}catch(e){}var src=appScript&&(appScript.getAttribute('src')||appScript.src);try{var appUrl=new URL(src,document.baseURI);if(/^https?:$/.test(appUrl.protocol)||appUrl.protocol==='file:')return new URL('../',appUrl).href}catch(e){}try{var outer=new URL(window.parent.location.href),sourceUrl=new URL(outer.search.slice(1)),previewApp=new URL(src,sourceUrl);return new URL('../',previewApp).href}catch(e){}try{return new URL('../',window.location.href).href}catch(e){return './'}}var base=siteBase();
 var releaseVersion='20261226informatics';var manifestData=await fetch(base+'subjects.json?v='+releaseVersion,{cache:'no-store'}).then(function(r){if(!r.ok)throw Error('subjects.json: '+r.status);return r.json()});var manifest=Array.isArray(manifestData)?manifestData:(manifestData.subjects||[]),updates=Array.isArray(manifestData)?await fetch(base+'updates.json?v='+releaseVersion,{cache:'no-store'}).then(function(r){return r.ok?r.json():[]}).catch(function(){return[]}):(manifestData.updates||[]);

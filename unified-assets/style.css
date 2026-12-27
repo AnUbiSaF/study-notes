@@ -412,3 +412,13 @@ body[data-subject="informatics"] .hero h1, body[data-subject="informatics"] .her
 .info-ticket-row strong{font:600 15px var(--sans)}
 .info-ticket-state{white-space:nowrap}
 @media(max-width:520px){.info-ticket-row{grid-template-columns:28px minmax(0,1fr) auto;gap:7px;padding:10px}.info-ticket-row>span:last-child{display:none}.info-ticket-state{font-size:10px}}
+
+/* Sidebar visibility */
+.sidebar-toggle{display:inline-flex;align-items:center;justify-content:center;flex:0 0 36px;width:36px;height:36px;border:1px solid #394957;border-radius:10px;background:#1a2530;color:#b9cbd8;cursor:pointer}
+.sidebar-toggle svg{width:20px;height:20px}
+.sidebar-toggle:hover,.sidebar-toggle:focus-visible{color:#e5f4f5;border-color:#80b8bb}
+.topbar:has(.sidebar-toggle){gap:12px}
+.topbar:has(.sidebar-toggle) .crumb{flex:1;min-width:0;overflow:hidden}
+.sidebar-hidden .app{grid-template-columns:minmax(0,1fr)}
+.sidebar-hidden .sidebar{display:none!important}
+@media(max-width:660px){.topbar:has(.sidebar-toggle){gap:6px}.sidebar-toggle{flex-basis:32px;width:32px;height:32px}}
