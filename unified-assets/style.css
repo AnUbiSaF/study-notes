@@ -422,3 +422,6 @@ body[data-subject="informatics"] .hero h1, body[data-subject="informatics"] .her
 .sidebar-hidden .app{grid-template-columns:minmax(0,1fr)}
 .sidebar-hidden .sidebar{display:none!important}
 @media(max-width:660px){.topbar:has(.sidebar-toggle){gap:6px}.sidebar-toggle{flex-basis:32px;width:32px;height:32px}}
+
+.info-ticket-row.is-pending{background:transparent;border-color:#293641;color:#a8b7c3}
+.info-ticket-row.is-pending .info-ticket-state{color:#8595a3}
