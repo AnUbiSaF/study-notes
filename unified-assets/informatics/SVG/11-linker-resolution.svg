@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="420" viewBox="0 0 780 420" role="img" aria-labelledby="title desc">
+  <title id="title">Три задачи линкера</title>
+  <desc id="desc">Сначала ссылка на square в main.o сопоставляется с определением в square.o. Затем main размещается по условному адресу 1000, square — по адресу 2000, а команда call пока не исправлена. При релокации адреса остаются прежними, а call ??? заменяется на call 2000.</desc>
+  <rect width="780" height="420" rx="12" fill="#182230"/>
+  <g font-family="Arial, sans-serif" fill="#eef4fc">
+    <g fill="#202f40" stroke="#647d96" stroke-width="1.2">
+      <rect x="14" y="12" width="752" height="116" rx="9"/>
+      <rect x="14" y="152" width="752" height="116" rx="9"/>
+      <rect x="14" y="292" width="752" height="116" rx="9"/>
+    </g>
+    <!-- Задачи и результат каждой операции -->
+    <g font-size="18" font-weight="600">
+      <text x="30" y="39">1. Разрешение</text>
+      <text x="30" y="60">символов</text>
+      <text x="30" y="179">2. Размещение</text>
+      <text x="30" y="319">3. Релокация</text>
+    </g>
+    <g font-size="15" fill="#d5e4f6">
+      <text x="30" y="87">Найдено определение</text>
+      <text x="30" y="106" font-family="Menlo, Consolas, monospace">square</text>
+      <text x="30" y="206">Назначены адреса</text>
+      <text x="30" y="225">У ссылки пока</text>
+      <text x="30" y="244">нет адреса</text>
+      <text x="30" y="346">Исправлена команда</text>
+      <text x="30" y="365">вызова</text>
+      <text x="30" y="384">Адреса прежние</text>
+    </g>
+    <!-- Исходные модули -->
+    <g fill="#304b66" stroke="#9abce2" stroke-width="1.2">
+      <rect x="260" y="28" width="208" height="84" rx="7"/>
+      <rect x="544" y="28" width="206" height="84" rx="7"/>
+    </g>
+    <g text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="17" font-weight="600">
+      <text x="364" y="52">main.o</text>
+      <text x="647" y="52">square.o</text>
+      <text x="364" y="97" fill="#f3ce91">call ???</text>
+      <text x="647" y="97">square</text>
+    </g>
+    <g font-size="14" text-anchor="middle" fill="#d5e4f6">
+      <text x="364" y="74">ссылка на square</text>
+      <text x="647" y="74">определение</text>
+    </g>
+    <path d="M468 70 H535" fill="none" stroke="#b5cce7" stroke-width="2"/>
+    <path d="M535 65 L543 70 L535 75 Z" fill="#b5cce7"/>
+    <!-- Размещение: адреса кода известны, команда ещё прежняя -->
+    <g fill="#304b66" stroke="#9abce2" stroke-width="1.2">
+      <rect x="260" y="168" width="208" height="84" rx="7"/>
+      <rect x="544" y="168" width="206" height="84" rx="7"/>
+      <rect x="260" y="308" width="208" height="84" rx="7"/>
+      <rect x="544" y="308" width="206" height="84" rx="7"/>
+    </g>
+    <g font-family="Menlo, Consolas, monospace" font-size="16" font-weight="600" text-anchor="middle">
+      <text x="364" y="193">1000 · main</text>
+      <text x="647" y="193">2000 · square</text>
+      <text x="364" y="333">1000 · main</text>
+      <text x="647" y="333">2000 · square</text>
+    </g>
+    <g fill="none" stroke="#789bc0">
+      <path d="M272 204 H456 M556 204 H738 M272 344 H456 M556 344 H738"/>
+    </g>
+    <g text-anchor="middle" font-size="17">
+      <text x="364" y="233" fill="#f3ce91" font-family="Menlo, Consolas, monospace">call ???</text>
+      <text x="647" y="233">код функции</text>
+      <text x="647" y="373">код функции</text>
+    </g>
+    <rect x="281" y="352" width="166" height="31" rx="5" fill="#334f4d" stroke="#a8d1c5"/>
+    <text x="364" y="373" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="17" font-weight="600" fill="#e1f5ee">call 2000</text>
+    <path d="M468 368 H535" fill="none" stroke="#a8d1c5" stroke-width="2"/>
+    <path d="M535 363 L543 368 L535 373 Z" fill="#a8d1c5"/>
+    <!-- Последовательность операций -->
+    <g fill="none" stroke="#b5cce7" stroke-width="2">
+      <path d="M390 129 V142"/>
+      <path d="M390 269 V282"/>
+    </g>
+    <g fill="#b5cce7">
+      <path d="M385 142 L390 150 L395 142 Z"/>
+      <path d="M385 282 L390 290 L395 282 Z"/>
+    </g>
+  </g>
+</svg>
