@@ -489,3 +489,7 @@ body[data-subject="informatics"] .hero h1, body[data-subject="informatics"] .her
   font-size: 11px;
   margin-bottom: 4px;
 }
+
+.algebra-ticket-preview .algebra-route { display:block; }
+.algebra-route-buttons { display:flex; flex-wrap:wrap; gap:6px; }
+.algebra-route .algebra-exam-formulation { margin:0 0 12px; padding:0; }
