@@ -475,3 +475,17 @@ body[data-subject="informatics"] .hero h1, body[data-subject="informatics"] .her
   padding: 4px 8px;
   margin: 5px auto !important;
 }
+
+.algebra-exam-formulation {
+  margin-top: 12px;
+  padding: 10px 0 0;
+  color: #c3ced7;
+  font-size: 15px;
+  line-height: 1.55;
+}
+.algebra-exam-formulation p { margin: 0; }
+.algebra-exam-formulation p:first-child {
+  color: #96a9b7;
+  font-size: 11px;
+  margin-bottom: 4px;
+}
