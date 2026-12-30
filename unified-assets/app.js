@@ -19,7 +19,7 @@
 })();
 (async function(){
 var appScript=document.currentScript||Array.prototype.slice.call(document.scripts).find(function(s){return (s.src||s.getAttribute('src')||'').indexOf('unified-assets/app.js')>=0});function siteBase(){var style=document.querySelector('link[href*="unified-assets/style.css"]');try{if(style&&style.href)return new URL('../',style.href).href}catch(e){}var src=appScript&&(appScript.getAttribute('src')||appScript.src);try{var appUrl=new URL(src,document.baseURI);if(/^https?:$/.test(appUrl.protocol)||appUrl.protocol==='file:')return new URL('../',appUrl).href}catch(e){}try{var outer=new URL(window.parent.location.href),sourceUrl=new URL(outer.search.slice(1)),previewApp=new URL(src,sourceUrl);return new URL('../',previewApp).href}catch(e){}try{return new URL('../',window.location.href).href}catch(e){return './'}}var base=siteBase();
-var releaseVersion='20261226algebrapilot';var manifestData=await fetch(base+'subjects.json?v='+releaseVersion,{cache:'no-store'}).then(function(r){if(!r.ok)throw Error('subjects.json: '+r.status);return r.json()});var manifest=Array.isArray(manifestData)?manifestData:(manifestData.subjects||[]),updates=Array.isArray(manifestData)?await fetch(base+'updates.json?v='+releaseVersion,{cache:'no-store'}).then(function(r){return r.ok?r.json():[]}).catch(function(){return[]}):(manifestData.updates||[]);
+var releaseVersion='20261226algebrav2';var manifestData=await fetch(base+'subjects.json?v='+releaseVersion,{cache:'no-store'}).then(function(r){if(!r.ok)throw Error('subjects.json: '+r.status);return r.json()});var manifest=Array.isArray(manifestData)?manifestData:(manifestData.subjects||[]),updates=Array.isArray(manifestData)?await fetch(base+'updates.json?v='+releaseVersion,{cache:'no-store'}).then(function(r){return r.ok?r.json():[]}).catch(function(){return[]}):(manifestData.updates||[]);
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function findDoc(t,source){var target=t.split('#')[0].replace(/\\/g,'/').replace(/\.md$/i,'').normalize('NFC'),parts=target.split('/'),matches;if(parts.length>1){for(var i=0;i<parts.length-1;i++){var suffix=parts.slice(i).join('/');matches=docs.filter(function(d){var p=d.path.replace(/\.md$/i,'').normalize('NFC');return p===suffix||p.endsWith('/'+suffix)});if(matches.length===1)return matches[0];if(matches.length>1)return chooseDoc(matches,source)}return null}matches=docs.filter(function(d){return d.title.normalize('NFC')===target||((d.aliases||[]).some(function(a){return a.normalize('NFC')===target}))});return chooseDoc(matches,source)}
 function chooseDoc(matches,source){if(matches.length<=1)return matches[0]||null;if(source){function score(d){var a=source.path.split('/'),b=d.path.split('/'),n=0;for(var i=0;i<Math.min(a.length,b.length);i++){if(a[i]!==b[i])break;n++}var archived=source.path.toLowerCase().indexOf('- архив')>=0=== (d.path.toLowerCase().indexOf('- архив')>=0);return n*2+(archived?1:0)}var sorted=matches.slice().sort(function(a,b){return score(b)-score(a)});return score(sorted[0])!==score(sorted[1])?sorted[0]:null}return null}
@@ -266,31 +266,7 @@ function decorateTicketPreview(d){
  if(!(subject.id==='cpp'&&d.path.startsWith('Билеты C++/'))&&!(subject.id==='informatics'&&/^Билеты \(ориентир\)\/(?:Краткие\/)?Билет \d+/.test(d.path))&&!algebraTicketNumber(d))return;
  const prose=content.querySelector('.prose');if(!prose)return;
  content.classList.add('ticket-preview');
- if(algebraTicketNumber(d)){
-  content.classList.add('algebra-ticket-preview');
-  const first=prose.firstElementChild;
-  if(first?.matches('p')&&Array.from(first.querySelectorAll('a')).some(a=>/^(← К карте|Краткая версия|Полная версия)$/.test(a.textContent.trim())))first.remove();
-  // Mark existing mathematical statements without changing their text.
-  prose.querySelectorAll(':scope > p').forEach(p=>{
-   const b=p.firstElementChild;
-   if(b?.tagName==='STRONG'&&p.firstChild===b&&/^(Предложение|Теорема|Определение)\s/i.test(b.textContent)){
-    p.classList.add('algebra-statement');
-    const box=document.createElement('aside');box.className='ticket-note ticket-definition algebra-statement-box';
-    p.before(box);box.append(p);
-    let next=box.nextElementSibling;
-    while(next&&next.matches('p, .math-display, mjx-container[display="true"]')&&!next.querySelector('strong')&&!/^(Доказательство|Источник)/.test(next.textContent.trim())){
-     const following=next.nextElementSibling;box.append(next);next=following;
-    }
-   }
-  });
- }
-
- if(subject.id==='informatics'){
-  const firstHeading=prose.firstElementChild;
-  if(firstHeading?.matches('h1')&&firstHeading.textContent.trim()===d.title)firstHeading.remove();
-  const firstLine=prose.firstElementChild;
-  if(firstLine?.matches('p')&&firstLine.querySelector('a')&&Array.from(firstLine.querySelectorAll('a')).some(a=>/^(Краткая версия|Полная версия|← К билетам)$/.test(a.textContent.trim())))firstLine.remove();
- }
+ if(algebraTicketNumber(d)){decorateAlgebraTicket(prose);return;}
 
  // Highlight existing definitions and examples in the reading view.
  Array.from(prose.querySelectorAll(':scope > p')).forEach(p=>{
@@ -354,6 +330,57 @@ function informaticsTicketsPage(route){
  const ready=list.filter(d=>d.ready).length;
  content.innerHTML='<div class="section-title"><h2>Билеты</h2><small>'+ready+' из '+list.length+' готово</small></div><div class="info-ticket-list">'+rows+'</div>'+footer(subject.title);
  content.querySelectorAll('[data-info-ticket]').forEach(b=>b.onclick=()=>openDoc(decodeURIComponent(b.dataset.infoTicket)));
+}
+// Preserve the document's section order and move existing nodes into reading groups.
+function decorateAlgebraTicket(prose){
+ content.classList.add('algebra-ticket-preview');
+ const first=prose.firstElementChild;
+ if(first?.matches('p')&&Array.from(first.querySelectorAll('a')).some(a=>/^(← К карте|Краткая версия|Полная версия)$/.test(a.textContent.trim())))first.remove();
+ const labelOf=n=>n?.matches('p')&&n.children.length===1&&n.firstElementChild.tagName==='STRONG'&&n.textContent.trim()===n.firstElementChild.textContent.trim()?n.textContent.trim():null;
+ const nodes=Array.from(prose.children);
+ // Keep each numbered section together, including its tables and display equations.
+ let section=null;
+ nodes.forEach(n=>{
+  if(n.tagName==='H2'){
+   section=document.createElement('section');section.className='algebra-section';n.before(section);section.append(n);
+  }else if(section)section.append(n);
+ });
+ const sections=Array.from(prose.querySelectorAll(':scope > .algebra-section'));
+ sections.forEach(section=>{
+  const children=Array.from(section.children);
+  let group=null;
+  children.forEach(n=>{
+   const label=labelOf(n);
+   const kind=label&&(/^(Дано|Тогда)$/.test(label)?'statement':/^Маршрут доказательства$/.test(label)?'route':/^(Полное|Короткое) доказательство$/.test(label)?'proof':/^Доказательство\.?$/.test(label)?'proof':null);
+   if(kind){
+    group=document.createElement('div');group.className='algebra-part algebra-part-'+kind;
+    n.before(group);group.append(n);n.classList.add('algebra-part-label');return;
+   }
+   if(n.matches('h3,h4')||n.matches('table')||n.matches('p')&&/^Предложение \d|^Критерий\./.test(n.textContent.trim())){
+    group=null;
+   }
+   if(group)group.append(n);
+   if(n.matches('h3,h4'))n.classList.add('algebra-step');
+  });
+  // Tables remain tables, with a scroll container on narrow screens.
+  section.querySelectorAll('table').forEach(table=>{
+   const wrap=document.createElement('div');wrap.className='algebra-table-wrap';table.before(wrap);wrap.append(table);
+  });
+  section.querySelectorAll('p').forEach(p=>{
+   const b=p.firstElementChild;
+   if(b?.tagName==='STRONG'&&p.firstChild===b&&/^(Предложение \d|Критерий\.)/.test(b.textContent)){
+    p.classList.add('algebra-result-title');
+   }
+  });
+ });
+ if(sections.length){
+  const nav=document.createElement('nav');nav.className='algebra-route';nav.setAttribute('aria-label','Разделы билета');
+  const label=document.createElement('span');label.textContent='Разделы';nav.append(label);
+  sections.forEach(section=>{
+   const h=section.querySelector('h2');const b=document.createElement('button');
+   b.textContent=h.textContent;b.onclick=()=>h.scrollIntoView({behavior:'smooth',block:'start'});nav.append(b);
+  });prose.before(nav);
+ }
 }
 function algebraTicketNumber(d){
  if(subject.id!=='algebra')return null;
