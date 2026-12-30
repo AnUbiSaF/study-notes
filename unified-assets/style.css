@@ -511,3 +511,15 @@ body[data-subject="informatics"] .hero h1, body[data-subject="informatics"] .her
   margin-bottom: 7px;
   color: #b9d4e4;
 }
+
+.algebra-ticket-preview h3.algebra-back-substitution {
+  border-left: 0;
+  border-top: 1px solid #40515e;
+  padding: 15px 0 0;
+  margin-top: 24px !important;
+  color: #b9d4e4;
+}
+.algebra-ticket-preview h3.algebra-result-title {
+  border-left: 3px solid #82b8d5;
+  padding: 7px 12px;
+}
