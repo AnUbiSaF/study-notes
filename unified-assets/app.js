@@ -19,7 +19,7 @@
 })();
 (async function(){
 var appScript=document.currentScript||Array.prototype.slice.call(document.scripts).find(function(s){return (s.src||s.getAttribute('src')||'').indexOf('unified-assets/app.js')>=0});function siteBase(){var style=document.querySelector('link[href*="unified-assets/style.css"]');try{if(style&&style.href)return new URL('../',style.href).href}catch(e){}var src=appScript&&(appScript.getAttribute('src')||appScript.src);try{var appUrl=new URL(src,document.baseURI);if(/^https?:$/.test(appUrl.protocol)||appUrl.protocol==='file:')return new URL('../',appUrl).href}catch(e){}try{var outer=new URL(window.parent.location.href),sourceUrl=new URL(outer.search.slice(1)),previewApp=new URL(src,sourceUrl);return new URL('../',previewApp).href}catch(e){}try{return new URL('../',window.location.href).href}catch(e){return './'}}var base=siteBase();
-var releaseVersion='20261226algebrareferences';var manifestData=await fetch(base+'subjects.json?v='+releaseVersion,{cache:'no-store'}).then(function(r){if(!r.ok)throw Error('subjects.json: '+r.status);return r.json()});var manifest=Array.isArray(manifestData)?manifestData:(manifestData.subjects||[]),updates=Array.isArray(manifestData)?await fetch(base+'updates.json?v='+releaseVersion,{cache:'no-store'}).then(function(r){return r.ok?r.json():[]}).catch(function(){return[]}):(manifestData.updates||[]);
+var releaseVersion='20261226algebra04review';var manifestData=await fetch(base+'subjects.json?v='+releaseVersion,{cache:'no-store'}).then(function(r){if(!r.ok)throw Error('subjects.json: '+r.status);return r.json()});var manifest=Array.isArray(manifestData)?manifestData:(manifestData.subjects||[]),updates=Array.isArray(manifestData)?await fetch(base+'updates.json?v='+releaseVersion,{cache:'no-store'}).then(function(r){return r.ok?r.json():[]}).catch(function(){return[]}):(manifestData.updates||[]);
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function findDoc(t,source){var target=t.split('#')[0].replace(/\\/g,'/').replace(/\.md$/i,'').normalize('NFC'),parts=target.split('/'),matches;if(parts.length>1){for(var i=0;i<parts.length-1;i++){var suffix=parts.slice(i).join('/');matches=docs.filter(function(d){var p=d.path.replace(/\.md$/i,'').normalize('NFC');return p===suffix||p.endsWith('/'+suffix)});if(matches.length===1)return matches[0];if(matches.length>1)return chooseDoc(matches,source)}return null}matches=docs.filter(function(d){return d.title.normalize('NFC')===target||((d.aliases||[]).some(function(a){return a.normalize('NFC')===target}))});return chooseDoc(matches,source)}
 function chooseDoc(matches,source){if(matches.length<=1)return matches[0]||null;if(source){function score(d){var a=source.path.split('/'),b=d.path.split('/'),n=0;for(var i=0;i<Math.min(a.length,b.length);i++){if(a[i]!==b[i])break;n++}var archived=source.path.toLowerCase().indexOf('- архив')>=0=== (d.path.toLowerCase().indexOf('- архив')>=0);return n*2+(archived?1:0)}var sorted=matches.slice().sort(function(a,b){return score(b)-score(a)});return score(sorted[0])!==score(sorted[1])?sorted[0]:null}return null}
@@ -341,6 +341,18 @@ function informaticsTicketsPage(route){
 // Preserve the document's section order and move existing nodes into reading groups.
 function decorateAlgebraTicket(prose,d){
  content.classList.add('algebra-ticket-preview');
+ content.classList.toggle('algebra-ticket-04',algebraTicketNumber(d)==='04');
+ // Detach references before grouping sections so they cannot become part
+ // of a proof or a statement.
+ const sourceParagraph=Array.from(prose.querySelectorAll('p')).find(n=>/^Источники\s*:/.test(n.textContent.trim()));
+ if(sourceParagraph){
+  const footer=document.createElement('aside');footer.className='algebra-references';
+  footer.setAttribute('aria-label','Источники');
+  const label=document.createElement('div');label.className='algebra-references-label';label.textContent='Источники';
+  const strong=sourceParagraph.querySelector('strong');
+  if(strong&&/^Источники\s*:/.test(strong.textContent.trim()))strong.remove();
+  footer.append(label,sourceParagraph);prose.after(footer);
+ }
  // Obsidian navigation may render as plain text when a wiki link cannot resolve.
  // The website already provides version switching in the reader header.
  Array.from(prose.children).filter(n=>n.matches('p')).forEach(n=>{
@@ -426,15 +438,6 @@ function decorateAlgebraTicket(prose,d){
    }
   });
  });
- // References are separate from the answer, even when the source paragraph
- // was originally inside the last numbered section.
- const references=Array.from(prose.querySelectorAll('p')).find(n=>
-  n.firstChild===n.firstElementChild&&n.firstElementChild?.tagName==='STRONG'&&
-  /^Источники:/.test(n.firstElementChild.textContent.trim()));
- if(references){
-  const footer=document.createElement('aside');footer.className='algebra-references';
-  footer.setAttribute('aria-label','Источники');footer.append(references);prose.after(footer);
- }
  if(sections.length){
   const nav=document.createElement('nav');nav.className='algebra-route';nav.setAttribute('aria-label','Разделы билета');
   const label=document.createElement('span');label.textContent='Разделы/формулировка';nav.append(label);

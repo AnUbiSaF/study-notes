@@ -568,3 +568,33 @@ body[data-subject="informatics"] .hero h1, body[data-subject="informatics"] .her
 }
 .algebra-ticket-preview .algebra-references p { margin: 0; }
 .algebra-ticket-preview .algebra-references strong { color: #a7b5c1; }
+
+.algebra-ticket-preview .algebra-references {
+  margin-top: 30px;
+  padding: 14px 0 0;
+  color: #a7b5c1;
+}
+.algebra-references-label {
+  font: 600 12px var(--sans);
+  color: #b7c4ce;
+  margin-bottom: 5px;
+}
+.algebra-ticket-04 .algebra-part-statement,
+.algebra-ticket-04 .algebra-part-route {
+  background: #202a33;
+  border-left: 2px solid #53616d;
+  border-radius: 0 7px 7px 0;
+  padding: 9px 13px;
+}
+.algebra-ticket-04 .algebra-part-proof {
+  border-top: 1px solid #394651;
+  margin: 12px 0 16px;
+  padding-top: 8px;
+}
+.algebra-ticket-04 .algebra-section h3.algebra-step {
+  border: 0;
+  padding: 0;
+  color: #d3dce4;
+  font-size: 1.05em;
+  margin: 20px 0 9px;
+}
