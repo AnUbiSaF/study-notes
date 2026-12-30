@@ -493,3 +493,10 @@ body[data-subject="informatics"] .hero h1, body[data-subject="informatics"] .her
 .algebra-ticket-preview .algebra-route { display:block; }
 .algebra-route-buttons { display:flex; flex-wrap:wrap; gap:6px; }
 .algebra-route .algebra-exam-formulation { margin:0 0 12px; padding:0; }
+
+/* A boxed TeX expression already has its own border. */
+.algebra-ticket-preview .prose mjx-container[display="true"]:has(mjx-menclose) {
+  border: 0;
+  background: transparent;
+  padding: 0;
+}
