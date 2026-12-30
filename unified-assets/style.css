@@ -557,3 +557,14 @@ body[data-subject="informatics"] .hero h1, body[data-subject="informatics"] .her
 .algebra-ticket-preview .algebra-topic > .algebra-part {
   margin: 8px 0 12px;
 }
+
+.algebra-ticket-preview .algebra-references {
+  margin-top: 24px;
+  padding-top: 14px;
+  border-top: 1px solid #394651;
+  color: #a7b5c1;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.algebra-ticket-preview .algebra-references p { margin: 0; }
+.algebra-ticket-preview .algebra-references strong { color: #a7b5c1; }
