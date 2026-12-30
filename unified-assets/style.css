@@ -523,3 +523,23 @@ body[data-subject="informatics"] .hero h1, body[data-subject="informatics"] .her
   border-left: 3px solid #82b8d5;
   padding: 7px 12px;
 }
+
+/* Keep corresponding parts neutral in both versions of algebra tickets. */
+.algebra-ticket-preview .algebra-section h3.algebra-step {
+  border-left: 0;
+  padding-left: 0;
+  color: #d3dce4;
+}
+.algebra-ticket-preview .algebra-part-statement,
+.algebra-ticket-preview .algebra-result-title {
+  border-color: #53616d;
+  background: #202a33;
+}
+.algebra-ticket-preview .algebra-part-statement h3 {
+  margin: 0 0 8px !important;
+  color: #dce5ec;
+}
+.algebra-ticket-preview .algebra-section h3.algebra-back-substitution {
+  border-top: 1px solid #40515e;
+  padding-top: 15px;
+}
