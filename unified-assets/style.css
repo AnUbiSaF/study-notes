@@ -543,3 +543,17 @@ body[data-subject="informatics"] .hero h1, body[data-subject="informatics"] .her
   border-top: 1px solid #40515e;
   padding-top: 15px;
 }
+
+.algebra-ticket-preview .algebra-topic {
+  margin: 20px 0 24px;
+}
+.algebra-ticket-preview .algebra-topic-title {
+  color: #d3dce4;
+  border: 0;
+  padding: 0;
+  font-size: 1.08em;
+  margin: 0 0 8px;
+}
+.algebra-ticket-preview .algebra-topic > .algebra-part {
+  margin: 8px 0 12px;
+}
