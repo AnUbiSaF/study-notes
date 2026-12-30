@@ -19,7 +19,7 @@
 })();
 (async function(){
 var appScript=document.currentScript||Array.prototype.slice.call(document.scripts).find(function(s){return (s.src||s.getAttribute('src')||'').indexOf('unified-assets/app.js')>=0});function siteBase(){var style=document.querySelector('link[href*="unified-assets/style.css"]');try{if(style&&style.href)return new URL('../',style.href).href}catch(e){}var src=appScript&&(appScript.getAttribute('src')||appScript.src);try{var appUrl=new URL(src,document.baseURI);if(/^https?:$/.test(appUrl.protocol)||appUrl.protocol==='file:')return new URL('../',appUrl).href}catch(e){}try{var outer=new URL(window.parent.location.href),sourceUrl=new URL(outer.search.slice(1)),previewApp=new URL(src,sourceUrl);return new URL('../',previewApp).href}catch(e){}try{return new URL('../',window.location.href).href}catch(e){return './'}}var base=siteBase();
-var releaseVersion='20261230algebra04layout';var manifestData=await fetch(base+'subjects.json?v='+releaseVersion,{cache:'no-store'}).then(function(r){if(!r.ok)throw Error('subjects.json: '+r.status);return r.json()});var manifest=Array.isArray(manifestData)?manifestData:(manifestData.subjects||[]),updates=Array.isArray(manifestData)?await fetch(base+'updates.json?v='+releaseVersion,{cache:'no-store'}).then(function(r){return r.ok?r.json():[]}).catch(function(){return[]}):(manifestData.updates||[]);
+var releaseVersion='20261230algebra56';var manifestData=await fetch(base+'subjects.json?v='+releaseVersion,{cache:'no-store'}).then(function(r){if(!r.ok)throw Error('subjects.json: '+r.status);return r.json()});var manifest=Array.isArray(manifestData)?manifestData:(manifestData.subjects||[]),updates=Array.isArray(manifestData)?await fetch(base+'updates.json?v='+releaseVersion,{cache:'no-store'}).then(function(r){return r.ok?r.json():[]}).catch(function(){return[]}):(manifestData.updates||[]);
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function findDoc(t,source){var target=t.split('#')[0].replace(/\\/g,'/').replace(/\.md$/i,'').normalize('NFC'),parts=target.split('/'),matches;if(parts.length>1){for(var i=0;i<parts.length-1;i++){var suffix=parts.slice(i).join('/');matches=docs.filter(function(d){var p=d.path.replace(/\.md$/i,'').normalize('NFC');return p===suffix||p.endsWith('/'+suffix)});if(matches.length===1)return matches[0];if(matches.length>1)return chooseDoc(matches,source)}return null}matches=docs.filter(function(d){return d.title.normalize('NFC')===target||((d.aliases||[]).some(function(a){return a.normalize('NFC')===target}))});return chooseDoc(matches,source)}
 function chooseDoc(matches,source){if(matches.length<=1)return matches[0]||null;if(source){function score(d){var a=source.path.split('/'),b=d.path.split('/'),n=0;for(var i=0;i<Math.min(a.length,b.length);i++){if(a[i]!==b[i])break;n++}var archived=source.path.toLowerCase().indexOf('- архив')>=0=== (d.path.toLowerCase().indexOf('- архив')>=0);return n*2+(archived?1:0)}var sorted=matches.slice().sort(function(a,b){return score(b)-score(a)});return score(sorted[0])!==score(sorted[1])?sorted[0]:null}return null}
@@ -377,6 +377,7 @@ function decorateAlgebraTicket(prose,d){
  sections.forEach(section=>{
   if(algebraTicketNumber(d)==='03'){decorateAlgebra03Section(section,d.path.includes('/Краткие/'));return;}
   if(algebraTicketNumber(d)==='04'){decorateAlgebra04Section(section);return;}
+  if(['05','06'].includes(algebraTicketNumber(d))){decorateAlgebra56Section(section,algebraTicketNumber(d));return;}
   const children=Array.from(section.children);
   let group=null;
   children.forEach(n=>{
@@ -442,6 +443,32 @@ function decorateAlgebraTicket(prose,d){
 // statements in the short version. Group each property with its proof.
 // Ticket 04: the propositions include lists and displayed equations.
 // Keep those together; proof steps and the solution guide remain ordinary text.
+// Tickets 05 and 06: keep the statement, proof plan and proof distinct.
+// The formulas and numbered arguments remain in their original order.
+function decorateAlgebra56Section(section,number){
+ let group=null;
+ Array.from(section.children).forEach(n=>{
+  if(n.matches('h2'))return;
+  if(n.matches('h3,h4')){
+   group=null;n.classList.add('algebra56-subheading');return;
+  }
+  const lead=n.matches('p')&&n.firstChild===n.firstElementChild&&n.firstElementChild?.tagName==='STRONG'?n.firstElementChild.textContent.trim():'';
+  const kind=/^(Теорема|Предложение|Следствие) \d+\.\d+\./.test(lead)?'statement':
+   /^(Маршрут доказательства|Идея доказательства)[.:]$/.test(lead)?'guide':
+   /^(Полное доказательство|Короткое доказательство|Доказательство\.)$/.test(lead)?'proof':null;
+  if(kind){
+   group=document.createElement('div');group.className='algebra56-'+kind;
+   n.before(group);group.append(n);return;
+  }
+  if(lead&&/^Источники:/.test(lead)){group=null;return;}
+  if(lead&&number==='06'&&/^\d+\./.test(lead)){
+   n.classList.add('algebra56-proof-step');
+  }
+  // Definitions and individual proof steps are plain reading text.
+  if(lead&&group&&group.className!=='algebra56-proof'&&!/^\d+\./.test(lead))group=null;
+  if(group)group.append(n);
+ });
+}
 function decorateAlgebra04Section(section){
  let group=null;
  Array.from(section.children).forEach(n=>{

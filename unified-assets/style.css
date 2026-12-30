@@ -630,3 +630,26 @@ body[data-subject="informatics"] .hero h1, body[data-subject="informatics"] .her
 .algebra-ticket-04 .algebra04-guide > :last-child {
   margin-bottom: 0;
 }
+
+/* Algebra 05–06: restrained statements and proof typography. */
+.algebra-ticket-preview .algebra56-statement {
+  border-left: 2px solid #53616d;
+  padding: 2px 0 2px 15px;
+  margin: 16px 0 20px;
+}
+.algebra-ticket-preview .algebra56-statement strong { color: #e2e8ee; }
+.algebra-ticket-preview .algebra56-guide {
+  margin: 14px 0 20px;
+  color: #b6c3ce;
+}
+.algebra-ticket-preview .algebra56-proof { margin: 12px 0 18px; }
+.algebra-ticket-preview .algebra56-subheading {
+  border: 0;
+  padding: 0;
+  margin: 21px 0 9px;
+  font-size: 1.08em;
+  color: #d3dce4;
+}
+.algebra-ticket-preview .algebra56-proof-step { margin: 12px 0 7px; }
+.algebra-ticket-preview .algebra56-statement > :last-child,
+.algebra-ticket-preview .algebra56-guide > :last-child { margin-bottom: 0; }
