@@ -455,3 +455,25 @@ body[data-subject="informatics"] .hero h1, body[data-subject="informatics"] .her
 .algebra-ticket-preview .algebra-table-wrap table{margin:0;width:100%;font-size:.93em}
 .algebra-ticket-preview .algebra-part li{margin:5px 0}
 .algebra-ticket-preview .algebra-part>p:last-child{margin-bottom:0}
+
+/* Compact display equations in algebra tickets. Inline math stays unchanged. */
+.algebra-ticket-preview .prose mjx-container[display="true"] {
+  box-sizing: border-box;
+  width: fit-content !important;
+  max-width: 100%;
+  margin: 10px auto !important;
+  padding: 6px 13px;
+  border: 1px solid #354753;
+  border-radius: 9px;
+  background: #1b2731;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.algebra-ticket-preview .algebra-part-statement mjx-container[display="true"] {
+  background: #233541;
+  border-color: #476273;
+}
+.algebra-ticket-preview .algebra-table-wrap mjx-container[display="true"] {
+  padding: 4px 8px;
+  margin: 5px auto !important;
+}
