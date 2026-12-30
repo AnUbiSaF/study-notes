@@ -367,6 +367,17 @@ function decorateAlgebraTicket(prose,d){
   const children=Array.from(section.children);
   let group=null;
   children.forEach(n=>{
+   if(algebraTicketNumber(d)==='04'){
+    const lead=n.matches('p')&&n.firstChild===n.firstElementChild&&n.firstElementChild?.tagName==='STRONG'?n.firstElementChild.textContent.trim():'';
+    const kind=/^Предложение(?: \d+\.\d+)?\./.test(lead)||lead==='Линейное диофантово уравнение'?'statement':
+     /^Маршрут доказательства[.:]$/.test(lead)||/^Как (?:найти решение|решать)\.$/.test(lead)?'route':
+     /^Доказательство\.$/.test(lead)?'proof':null;
+    if(kind){
+     group=document.createElement('div');group.className='algebra-part algebra-part-'+kind;
+     n.before(group);group.append(n);return;
+    }
+    if(lead||n.matches('h3,h4,table,ul,ol'))group=null;
+   }
    // Ticket 02 has inline theorem and lemma labels. Its layout is curated
    // separately to preserve the structure of this particular answer.
    if(algebraTicketNumber(d)==='02'){
