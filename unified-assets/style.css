@@ -500,3 +500,14 @@ body[data-subject="informatics"] .hero h1, body[data-subject="informatics"] .her
   background: transparent;
   padding: 0;
 }
+
+.algebra-ticket-preview .algebra-back-substitution {
+  border-top: 1px solid #40515e;
+  padding-top: 15px;
+  margin-top: 24px;
+}
+.algebra-ticket-preview .algebra-back-substitution > strong {
+  display: block;
+  margin-bottom: 7px;
+  color: #b9d4e4;
+}
