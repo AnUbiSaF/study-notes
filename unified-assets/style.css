@@ -544,20 +544,6 @@ body[data-subject="informatics"] .hero h1, body[data-subject="informatics"] .her
   padding-top: 15px;
 }
 
-.algebra-ticket-preview .algebra-topic {
-  margin: 20px 0 24px;
-}
-.algebra-ticket-preview .algebra-topic-title {
-  color: #d3dce4;
-  border: 0;
-  padding: 0;
-  font-size: 1.08em;
-  margin: 0 0 8px;
-}
-.algebra-ticket-preview .algebra-topic > .algebra-part {
-  margin: 8px 0 12px;
-}
-
 .algebra-ticket-preview .algebra-references {
   margin-top: 24px;
   padding-top: 14px;
@@ -579,77 +565,24 @@ body[data-subject="informatics"] .hero h1, body[data-subject="informatics"] .her
   color: #b7c4ce;
   margin-bottom: 5px;
 }
-.algebra-ticket-04 .algebra-part-statement,
-.algebra-ticket-04 .algebra-part-route {
+/* All algebra tickets share the approved ticket 01 visual hierarchy. */
+.algebra-ticket-preview .algebra-part-statement,
+.algebra-ticket-preview .algebra-part-route {
+  border-left: 3px solid #53616d;
   background: #202a33;
-  border-left: 2px solid #53616d;
-  border-radius: 0 7px 7px 0;
-  padding: 9px 13px;
-}
-.algebra-ticket-04 .algebra-part-proof {
-  border-top: 1px solid #394651;
-  margin: 12px 0 16px;
-  padding-top: 8px;
-}
-.algebra-ticket-04 .algebra-section h3.algebra-step {
-  border: 0;
-  padding: 0;
-  color: #d3dce4;
-  font-size: 1.05em;
-  margin: 20px 0 9px;
-}
-
-/* Ticket 04: restrained typography for statements, guides and proofs. */
-.algebra-ticket-04 .algebra04-statement {
-  border-left: 2px solid #53616d;
-  padding: 2px 0 2px 15px;
-  margin: 16px 0 20px;
-}
-.algebra-ticket-04 .algebra04-statement p:first-child strong {
-  color: #e2e8ee;
-}
-.algebra-ticket-04 .algebra04-guide {
-  margin: 14px 0 20px;
-  color: #b6c3ce;
-}
-.algebra-ticket-04 .algebra04-guide strong,
-.algebra-ticket-04 .algebra04-proof > p:first-child strong {
-  color: #d3dce4;
-}
-.algebra-ticket-04 .algebra04-proof {
+  border-radius: 0 8px 8px 0;
+  padding: 10px 15px;
   margin: 12px 0 18px;
 }
-.algebra-ticket-04 .algebra04-step {
+.algebra-ticket-preview .algebra-section h3.algebra-step,
+.algebra-ticket-preview .algebra-section h4.algebra-step {
   border: 0;
   padding: 0;
-  margin: 21px 0 9px;
-  font-size: 1.08em;
   color: #d3dce4;
+  font-size: 1.08em !important;
+  margin: 21px 0 9px !important;
 }
-.algebra-ticket-04 .algebra04-statement > :last-child,
-.algebra-ticket-04 .algebra04-guide > :last-child {
-  margin-bottom: 0;
-}
-
-/* Algebra 05–06: restrained statements and proof typography. */
-.algebra-ticket-preview .algebra56-statement {
-  border-left: 2px solid #53616d;
-  padding: 2px 0 2px 15px;
-  margin: 16px 0 20px;
-}
-.algebra-ticket-preview .algebra56-statement strong { color: #e2e8ee; }
-.algebra-ticket-preview .algebra56-guide {
-  margin: 14px 0 20px;
-  color: #b6c3ce;
-}
-.algebra-ticket-preview .algebra56-proof { margin: 12px 0 18px; }
-.algebra-ticket-preview .algebra56-subheading {
-  border: 0;
-  padding: 0;
-  margin: 21px 0 9px;
-  font-size: 1.08em;
-  color: #d3dce4;
-}
-.algebra-ticket-preview .algebra56-proof-step { margin: 12px 0 7px; }
-.algebra-ticket-preview .algebra56-statement > :last-child,
-.algebra-ticket-preview .algebra56-guide > :last-child { margin-bottom: 0; }
+.algebra-ticket-preview .algebra-part-statement > h3.algebra-step { margin-top: 0 !important; }
+.algebra-ticket-preview .algebra-part > :last-child { margin-bottom: 0; }
+.algebra-ticket-preview .algebra-part-proof { border-top: 1px solid #40515e; padding-top: 13px; }
+.algebra-ticket-preview .algebra-section h3.algebra-back-substitution { border-top: 1px solid #40515e; padding-top: 15px; }
