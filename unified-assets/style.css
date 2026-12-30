@@ -425,3 +425,10 @@ body[data-subject="informatics"] .hero h1, body[data-subject="informatics"] .her
 
 .info-ticket-row.is-pending{background:transparent;border-color:#293641;color:#a8b7c3}
 .info-ticket-row.is-pending .info-ticket-state{color:#8595a3}
+
+/* Algebra tickets use the shared ticket reading layout. */
+.algebra-ticket-preview .prose .algebra-statement-box{margin:18px 0 22px}
+.algebra-ticket-preview .algebra-statement-box>p:first-child{color:#dce7ee}
+.algebra-ticket-preview .algebra-statement-box .algebra-statement strong{color:#a7d2ec}
+.algebra-ticket-preview .prose table{font-size:.94em}
+.algebra-ticket-preview .prose h2{font-size:clamp(1.18em,1.8vw,1.4em)}
