@@ -436,7 +436,6 @@ body[data-subject="informatics"] .hero h1, body[data-subject="informatics"] .her
 /* Algebra: compact sections, with statements, proof plans and proofs distinct. */
 .algebra-ticket-preview .article{border-color:#34434e}
 .algebra-ticket-preview .article-head{padding-bottom:12px}
-.algebra-ticket-preview .prose{font-size:clamp(15px,1.03vw,17px);line-height:1.65}
 .algebra-ticket-preview .algebra-route{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:15px 0 20px}
 .algebra-route>span{font:500 11px var(--mono);color:#92a7b6;margin-right:5px}
 .algebra-route button{font:500 12px var(--sans);text-align:left;color:#b9d1de;background:#202e38;border:1px solid #354956;border-radius:7px;padding:6px 9px;cursor:pointer}
@@ -456,22 +455,21 @@ body[data-subject="informatics"] .hero h1, body[data-subject="informatics"] .her
 .algebra-ticket-preview .algebra-part li{margin:5px 0}
 .algebra-ticket-preview .algebra-part>p:last-child{margin-bottom:0}
 
-/* Compact display equations in algebra tickets. Inline math stays unchanged. */
+/* Display equations follow the site's neutral reader palette. */
 .algebra-ticket-preview .prose mjx-container[display="true"] {
   box-sizing: border-box;
   width: fit-content !important;
   max-width: 100%;
-  margin: 10px auto !important;
-  padding: 6px 13px;
-  border: 1px solid #354753;
-  border-radius: 9px;
-  background: #1b2731;
+  margin: 12px auto !important;
+  padding: 8px 16px;
+  border: 1px solid #53616d;
+  border-radius: 8px;
+  background: transparent;
   overflow-x: auto;
   overflow-y: hidden;
 }
 .algebra-ticket-preview .algebra-part-statement mjx-container[display="true"] {
-  background: #233541;
-  border-color: #476273;
+  border-color: #687782;
 }
 .algebra-ticket-preview .algebra-table-wrap mjx-container[display="true"] {
   padding: 4px 8px;
