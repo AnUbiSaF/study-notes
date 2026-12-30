@@ -598,3 +598,35 @@ body[data-subject="informatics"] .hero h1, body[data-subject="informatics"] .her
   font-size: 1.05em;
   margin: 20px 0 9px;
 }
+
+/* Ticket 04: restrained typography for statements, guides and proofs. */
+.algebra-ticket-04 .algebra04-statement {
+  border-left: 2px solid #53616d;
+  padding: 2px 0 2px 15px;
+  margin: 16px 0 20px;
+}
+.algebra-ticket-04 .algebra04-statement p:first-child strong {
+  color: #e2e8ee;
+}
+.algebra-ticket-04 .algebra04-guide {
+  margin: 14px 0 20px;
+  color: #b6c3ce;
+}
+.algebra-ticket-04 .algebra04-guide strong,
+.algebra-ticket-04 .algebra04-proof > p:first-child strong {
+  color: #d3dce4;
+}
+.algebra-ticket-04 .algebra04-proof {
+  margin: 12px 0 18px;
+}
+.algebra-ticket-04 .algebra04-step {
+  border: 0;
+  padding: 0;
+  margin: 21px 0 9px;
+  font-size: 1.08em;
+  color: #d3dce4;
+}
+.algebra-ticket-04 .algebra04-statement > :last-child,
+.algebra-ticket-04 .algebra04-guide > :last-child {
+  margin-bottom: 0;
+}
