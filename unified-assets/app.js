@@ -19,7 +19,7 @@
 })();
 (async function(){
 var appScript=document.currentScript||Array.prototype.slice.call(document.scripts).find(function(s){return (s.src||s.getAttribute('src')||'').indexOf('unified-assets/app.js')>=0});function siteBase(){var style=document.querySelector('link[href*="unified-assets/style.css"]');try{if(style&&style.href)return new URL('../',style.href).href}catch(e){}var src=appScript&&(appScript.getAttribute('src')||appScript.src);try{var appUrl=new URL(src,document.baseURI);if(/^https?:$/.test(appUrl.protocol)||appUrl.protocol==='file:')return new URL('../',appUrl).href}catch(e){}try{var outer=new URL(window.parent.location.href),sourceUrl=new URL(outer.search.slice(1)),previewApp=new URL(src,sourceUrl);return new URL('../',previewApp).href}catch(e){}try{return new URL('../',window.location.href).href}catch(e){return './'}}var base=siteBase();
-var releaseVersion='20270102algebra17';var manifestData=await fetch(base+'subjects.json?v='+releaseVersion,{cache:'no-store'}).then(function(r){if(!r.ok)throw Error('subjects.json: '+r.status);return r.json()});var manifest=Array.isArray(manifestData)?manifestData:(manifestData.subjects||[]),updates=Array.isArray(manifestData)?await fetch(base+'updates.json?v='+releaseVersion,{cache:'no-store'}).then(function(r){return r.ok?r.json():[]}).catch(function(){return[]}):(manifestData.updates||[]);
+var releaseVersion='20270102examarchives';var manifestData=await fetch(base+'subjects.json?v='+releaseVersion,{cache:'no-store'}).then(function(r){if(!r.ok)throw Error('subjects.json: '+r.status);return r.json()});var manifest=Array.isArray(manifestData)?manifestData:(manifestData.subjects||[]),updates=Array.isArray(manifestData)?await fetch(base+'updates.json?v='+releaseVersion,{cache:'no-store'}).then(function(r){return r.ok?r.json():[]}).catch(function(){return[]}):(manifestData.updates||[]);
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function findDoc(t,source){var target=t.split('#')[0].replace(/\\/g,'/').replace(/\.md$/i,'').normalize('NFC'),parts=target.split('/'),matches;if(parts.length>1){for(var i=0;i<parts.length-1;i++){var suffix=parts.slice(i).join('/');matches=docs.filter(function(d){var p=d.path.replace(/\.md$/i,'').normalize('NFC');return p===suffix||p.endsWith('/'+suffix)});if(matches.length===1)return matches[0];if(matches.length>1)return chooseDoc(matches,source)}return null}matches=docs.filter(function(d){return d.title.normalize('NFC')===target||((d.aliases||[]).some(function(a){return a.normalize('NFC')===target}))});return chooseDoc(matches,source)}
 function chooseDoc(matches,source){if(matches.length<=1)return matches[0]||null;if(source){function score(d){var a=source.path.split('/'),b=d.path.split('/'),n=0;for(var i=0;i<Math.min(a.length,b.length);i++){if(a[i]!==b[i])break;n++}var archived=source.path.toLowerCase().indexOf('- архив')>=0=== (d.path.toLowerCase().indexOf('- архив')>=0);return n*2+(archived?1:0)}var sorted=matches.slice().sort(function(a,b){return score(b)-score(a)});return score(sorted[0])!==score(sorted[1])?sorted[0]:null}return null}
@@ -250,7 +250,7 @@ function home(){
  content.innerHTML='<div class="hero"><div><div class="eyebrow">ТП26</div><h1>'+esc(subject.title)+'</h1><p>Материалы курса собраны в одном месте. Исходные заметки и их содержание сохранены.</p></div></div>'+metrics+footer(subject.title);
 }
 function favoritesPage(){setNav('Избранное');setCrumb([subject.title,'Избранное']);content.className='content';var rows=studyFavorites(subject.id),html=rows.map(savedItemMarkup).join('');content.innerHTML='<div class="section-title"><h2>Избранное</h2><small>'+rows.length+' элементов</small></div>'+(html?'<div class="saved-list saved-list-page">'+html+'</div>':'<div class="personal-empty">Пока нет сохранённых материалов или разделов.</div>')+footer(subject.title);content.querySelectorAll('.saved-open').forEach(function(link){link.onclick=function(e){e.preventDefault();if(link.dataset.sectionCategory)categoryPage(link.dataset.sectionCategory);else openDoc(decodeURIComponent(link.getAttribute('href').split('#doc/')[1]))}});wireSavedRemovals(content,favoritesPage)}
-function archivePage(prefix,route){currentDoc=null;clearTimeout(saveScrollTimer);var list=visible.filter(function(d){return d.category==='Архив'&&d.path.indexOf(prefix)===0});if(route!==false)location.hash='archive/'+encodeURIComponent(prefix);setNav('Архив');var parts=prefix.split('/').filter(Boolean),title=parts.length?parts[parts.length-1].replace(/\s*-\s*архив/i,''):'Архив',folders=new Map(),files=[];list.forEach(function(d){var rel=d.path.slice(prefix.length),at=rel.indexOf('/');if(at>=0){var child=rel.slice(0,at),childPath=prefix+child+'/';if(!folders.has(childPath))folders.set(childPath,{title:child.replace(/\s*-\s*архив/i,''),count:0});folders.get(childPath).count++}else files.push(d)});var html='';folders.forEach(function(v,path){html+='<button class="tile" data-archive="'+encodeURIComponent(path)+'"><small>АРХИВ · ПАПКА</small><h3>'+esc(v.title)+'</h3><p>Материалы архива</p><em>'+v.count+' материалов</em></button>'});files.forEach(function(d,i){html+='<button class="tile" data-doc="'+encodeURIComponent(d.path)+'"><small>'+String(i+1).padStart(2,'0')+' · АРХИВ</small><h3>'+esc(d.title)+'</h3><em>Открыть</em></button>'});content.className='content';var archiveSaved=!prefix&&isSectionFavorite(subject.id,'Архив');content.innerHTML='<div class="section-title"><h2>'+esc(title)+'</h2>'+(prefix?'':'<div class="section-title-actions"><button type="button" class="section-favorite'+(archiveSaved?' is-saved':'')+'" aria-pressed="'+archiveSaved+'">'+(archiveSaved?'★ В избранном':'☆ В избранное')+'</button><small>'+list.length+' материалов</small></div>')+'</div><div class="tiles">'+html+'</div>'+footer(subject.title);if(!prefix){var archiveFavoriteButton=content.querySelector('.section-favorite');archiveFavoriteButton.onclick=function(){var active=toggleSectionFavorite({subjectId:subject.id,subjectTitle:subject.title,category:'Архив'});archiveFavoriteButton.classList.toggle('is-saved',active);archiveFavoriteButton.setAttribute('aria-pressed',String(active));archiveFavoriteButton.textContent=active?'★ В избранном':'☆ В избранное';setNav('Архив')}}content.querySelectorAll('[data-archive]').forEach(function(b){b.onclick=function(){archivePage(decodeURIComponent(b.dataset.archive))}});content.querySelectorAll('[data-doc]').forEach(function(b){b.onclick=function(){openDoc(decodeURIComponent(b.dataset.doc))}})}
+function archivePage(prefix,route){currentDoc=null;clearTimeout(saveScrollTimer);var list=visible.filter(function(d){return d.category==='Архив'&&d.path.indexOf(prefix)===0});if(route!==false)location.hash='archive/'+encodeURIComponent(prefix);setNav('Архив');var parts=prefix.split('/').filter(Boolean),title=parts.length?parts[parts.length-1].replace(/\s*-\s*архив/i,''):'Архив',folders=new Map(),files=[];list.forEach(function(d){var rel=d.path.slice(prefix.length),at=rel.indexOf('/');if(at>=0){var child=rel.slice(0,at),childPath=prefix+child+'/';if(!folders.has(childPath))folders.set(childPath,{title:child.replace(/\s*-\s*архив/i,''),count:0});folders.get(childPath).count++}else files.push(d)});var html='';folders.forEach(function(v,path){html+='<button class="tile" data-archive="'+encodeURIComponent(path)+'"><small>АРХИВ · ПАПКА</small><h3>'+esc(v.title)+'</h3><p>Материалы архива</p><em>'+v.count+' материалов</em></button>'});files.forEach(function(d,i){html+='<button class="tile" data-doc="'+encodeURIComponent(d.path)+'"><small>'+String(i+1).padStart(2,'0')+' · АРХИВ</small><h3>'+esc(d.title)+'</h3><em>Открыть</em></button>'});content.className='content';var archiveSaved=!prefix&&isSectionFavorite(subject.id,'Архив');content.innerHTML='<div class="section-title"><h2>'+esc(title)+'</h2>'+(prefix?'':'<div class="section-title-actions"><button type="button" class="section-favorite'+(archiveSaved?' is-saved':'')+'" aria-pressed="'+archiveSaved+'">'+(archiveSaved?'★ В избранном':'☆ В избранное')+'</button><small>'+list.length+' материалов</small></div>')+'</div><div class="tiles">'+html+'</div>'+footer(subject.title);if(prefix==='Билеты C++/')mountExamArchive();if(!prefix){var archiveFavoriteButton=content.querySelector('.section-favorite');archiveFavoriteButton.onclick=function(){var active=toggleSectionFavorite({subjectId:subject.id,subjectTitle:subject.title,category:'Архив'});archiveFavoriteButton.classList.toggle('is-saved',active);archiveFavoriteButton.setAttribute('aria-pressed',String(active));archiveFavoriteButton.textContent=active?'★ В избранном':'☆ В избранное';setNav('Архив')}}content.querySelectorAll('[data-archive]').forEach(function(b){b.onclick=function(){archivePage(decodeURIComponent(b.dataset.archive))}});content.querySelectorAll('[data-doc]').forEach(function(b){b.onclick=function(){openDoc(decodeURIComponent(b.dataset.doc))}})}
 function lectureNumber(d){var m=d.title.match(/^(?:Лекция|Презентация)\s*(?:№\s*)?(\d+)/i);return m?Number(m[1]):-1}
 function cppTicketsPage(route,version){
  version=version==='short'?'short':'full';
@@ -267,6 +267,7 @@ function cppTicketsPage(route,version){
  const tabs='<div class="cpp-version-tabs" aria-label="Версия билетов"><button data-version="full" aria-pressed="'+(version==='full')+'">Полные <small>'+full.length+'</small></button><button data-version="short" aria-pressed="'+(version==='short')+'">Краткие <small>'+short.length+'</small></button></div>';
  content.innerHTML='<div class="section-title"><h2>Билеты</h2><small>'+list.length+' из 13 готово</small></div>'+tabs+'<div class="cpp-ticket-grid">'+cards+'</div>'+footer(subject.title);
  content.querySelectorAll('[data-ticket]').forEach(b=>b.onclick=()=>openDoc(decodeURIComponent(b.dataset.ticket)));
+ mountExamArchive();
  content.querySelectorAll('[data-version]').forEach(b=>b.onclick=()=>cppTicketsPage(true,b.dataset.version));
 }
 function decorateTicketPreview(d){
@@ -336,6 +337,7 @@ function informaticsTicketsPage(route){
  }).join('');
  const ready=list.filter(d=>d.ready).length;
  content.innerHTML='<div class="section-title"><h2>Билеты</h2><small>'+ready+' из '+list.length+' готово</small></div><div class="info-ticket-list">'+rows+'</div>'+footer(subject.title);
+ mountExamArchive();
  content.querySelectorAll('[data-info-ticket]').forEach(b=>b.onclick=()=>openDoc(decodeURIComponent(b.dataset.infoTicket)));
 }
 // Preserve the document's section order and move existing nodes into reading groups.
@@ -436,6 +438,7 @@ function algebraTicketsPage(route){
  }).join('');
  const ready=docs.filter(d=>algebraTicketNumber(d)&&!d.path.includes('/Краткие/')).length;
  content.innerHTML='<div class="section-title"><h2>Билеты</h2><small>'+ready+' из '+rows.length+' готово</small></div><div class="info-ticket-list">'+cards+'</div>'+footer(subject.title);
+ mountExamArchive();
  content.querySelectorAll('[data-algebra-ticket]').forEach(b=>b.onclick=()=>openDoc(decodeURIComponent(b.dataset.algebraTicket)));
 }
 function mountCppTicketVersions(d){
@@ -656,13 +659,138 @@ function matanCatalogPage(route) {
   type=b.dataset.type; content.querySelectorAll('.mc-tabs button').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); fill();
  });
  search.oninput=()=>{clearTimeout(searchTimer);searchTimer=setTimeout(fill,140)}; mandatory.onchange=fill; colloquium.onchange=fill;
+ mountExamArchive();
  content.querySelector('.mc-map').onclick=()=>{if(mapDoc)openDoc(mapDoc.path)};
  fill();
 }
 
-function categoryPage(category,route){if(subject.id==='algebra'&&category==='Экзамен'){algebraTicketsPage(route);return}if(subject.id==='informatics'&&category==='Билеты'){informaticsTicketsPage(route);return}if(subject.id==='matan'&&category==='Экзамен'){matanCatalogPage(route);return}if(subject.id==='cpp'&&category==='Билеты'){archivePage('Билеты C++/',route!==false);return}currentDoc=null;clearTimeout(saveScrollTimer);if(category==='Архив'){archivePage('',route!==false);return}if(route!==false)location.hash='section/'+encodeURIComponent(category);setNav(category);setCrumb([subject.title,category]);content.className='content';var list=visible.filter(function(d){return d.category===category}),html='',notice=(subject.categoryNotices||{})[category]||'',saved=isSectionFavorite(subject.id,category);if(category==='Лекции')list.sort(function(a,b){return lectureNumber(b)-lectureNumber(a)||b.title.localeCompare(a.title,'ru',{numeric:true})});var latest=subject.id==='algebra'&&category==='Лекции'?Math.max(-1,...list.map(lectureNumber)):-1;list.forEach(function(d,i){var isLatest=latest>=0&&lectureNumber(d)===latest;html+='<button class="tile'+(isLatest?' tile-latest':'')+'" data-doc="'+encodeURIComponent(d.path)+'"><div class="tile-meta"><small>'+String(category==='Лекции'&&lectureNumber(d)>=0?lectureNumber(d):i+1).padStart(2,'0')+' · '+esc(category.toUpperCase())+'</small>'+(isLatest?'<span class="latest-lecture-badge">● Последняя лекция 1 семестра</span>':'')+'</div><h3>'+esc(d.title)+'</h3><em>Открыть</em></button>'});content.innerHTML='<div class="section-title"><h2>'+esc(category)+'</h2><div class="section-title-actions"><button type="button" class="section-favorite'+(saved?' is-saved':'')+'" aria-pressed="'+saved+'">'+(saved?'★ В избранном':'☆ В избранное')+'</button><small>'+list.length+' материалов</small></div></div>'+(notice?'<div class="category-notice">'+esc(notice)+'</div>':'')+'<div class="tiles">'+html+'</div>'+footer(subject.title);var favoriteButton=content.querySelector('.section-favorite');favoriteButton.onclick=function(){var active=toggleSectionFavorite({subjectId:subject.id,subjectTitle:subject.title,category:category});favoriteButton.classList.toggle('is-saved',active);favoriteButton.setAttribute('aria-pressed',String(active));favoriteButton.textContent=active?'★ В избранном':'☆ В избранное';setNav(category)};content.querySelectorAll('[data-doc]').forEach(function(b){b.onclick=function(){openDoc(decodeURIComponent(b.dataset.doc))}})}
+function categoryPage(category,route){if(subject.id==='algebra'&&category==='Экзамен'){algebraTicketsPage(route);return}if(subject.id==='informatics'&&category==='Билеты'){informaticsTicketsPage(route);return}if(subject.id==='matan'&&category==='Экзамен'){matanCatalogPage(route);return}if(subject.id==='cpp'&&category==='Билеты'){archivePage('Билеты C++/',route!==false);return}currentDoc=null;clearTimeout(saveScrollTimer);if(category==='Архив'){archivePage('',route!==false);return}if(route!==false)location.hash='section/'+encodeURIComponent(category);setNav(category);setCrumb([subject.title,category]);content.className='content';var list=visible.filter(function(d){return d.category===category}),html='',notice=(subject.categoryNotices||{})[category]||'',saved=isSectionFavorite(subject.id,category);if(category==='Лекции')list.sort(function(a,b){return lectureNumber(b)-lectureNumber(a)||b.title.localeCompare(a.title,'ru',{numeric:true})});var latest=subject.id==='algebra'&&category==='Лекции'?Math.max(-1,...list.map(lectureNumber)):-1;list.forEach(function(d,i){var isLatest=latest>=0&&lectureNumber(d)===latest;html+='<button class="tile'+(isLatest?' tile-latest':'')+'" data-doc="'+encodeURIComponent(d.path)+'"><div class="tile-meta"><small>'+String(category==='Лекции'&&lectureNumber(d)>=0?lectureNumber(d):i+1).padStart(2,'0')+' · '+esc(category.toUpperCase())+'</small>'+(isLatest?'<span class="latest-lecture-badge">● Последняя лекция 1 семестра</span>':'')+'</div><h3>'+esc(d.title)+'</h3><em>Открыть</em></button>'});content.innerHTML='<div class="section-title"><h2>'+esc(category)+'</h2><div class="section-title-actions"><button type="button" class="section-favorite'+(saved?' is-saved':'')+'" aria-pressed="'+saved+'">'+(saved?'★ В избранном':'☆ В избранное')+'</button><small>'+list.length+' материалов</small></div></div>'+(notice?'<div class="category-notice">'+esc(notice)+'</div>':'')+'<div class="tiles">'+html+'</div>'+footer(subject.title);if(category==='Экзамен')mountExamArchive();var favoriteButton=content.querySelector('.section-favorite');favoriteButton.onclick=function(){var active=toggleSectionFavorite({subjectId:subject.id,subjectTitle:subject.title,category:category});favoriteButton.classList.toggle('is-saved',active);favoriteButton.setAttribute('aria-pressed',String(active));favoriteButton.textContent=active?'★ В избранном':'☆ В избранное';setNav(category)};content.querySelectorAll('[data-doc]').forEach(function(b){b.onclick=function(){openDoc(decodeURIComponent(b.dataset.doc))}})}
 function typesetMath(node,done){if(!node){if(done)done();return}var tries=0;function run(){if(window.MathJax&&window.MathJax.typesetPromise){window.MathJax.typesetPromise([node]).then(function(){if(done)done()}).catch(function(){if(done)done()});return}if(tries++<50)setTimeout(run,100);else if(done)done()}run()}
 document.addEventListener('toggle',function(e){if(e.target&&e.target.matches('details[open]'))setTimeout(function(){typesetMath(e.target)},80)},true);
+
+// Build a ZIP from the published Markdown in the current subject bundle.
+function ticketArchiveEntries() {
+ const entries = [];
+ const safeName = name => {
+  const cleaned = name.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').replace(/[. ]+$/g, '').trim();
+  const encoder = new TextEncoder();
+  if (encoder.encode(cleaned).length <= 220) return cleaned;
+  const suffix = cleaned.endsWith('.md') ? '.md' : '';
+  let result = '';
+  for (const char of cleaned.slice(0, suffix ? -3 : undefined)) {
+   if (encoder.encode(result + char + suffix).length > 220) break;
+   result += char;
+  }
+  return result + suffix;
+ };
+ const addDocument = (doc, folder) => entries.push({name: folder + '/' + safeName(doc.path.split('/').pop()), text: doc.content});
+ const addCallouts = (doc, folder, start = 0) => {
+  const lines = doc.content.split('\n');
+  let number = start;
+  for (let i = 0; i < lines.length; i++) {
+   const match = lines[i].match(/^>\s*\[!([^\]]+)\][+-]?\s*(.+)$/);
+   if (!match) continue;
+   const title = match[2].trim();
+   if (!['definition', 'theorem'].includes(match[1].toLowerCase()) && !/^Билет\s*\d+/i.test(title)) continue;
+   const body = [];
+   let j = i + 1;
+   while (j < lines.length && /^>/.test(lines[j]) && !/^>\s*\[!/.test(lines[j])) {
+    body.push(lines[j].replace(/^>\s?/, ''));
+    j++;
+   }
+   number++;
+   const label = title.match(/^Билет\s*(?:№\s*)?\d+\s*[—–-]/i) ? title : String(number).padStart(2, '0') + ' — ' + title;
+   const text = expandTicketEmbeds(body.join('\n').trim(), doc);
+   entries.push({name: folder + '/' + safeName(label) + '.md', text: '# ' + title + '\n\n' + text + '\n'});
+   i = j - 1;
+  }
+  return number;
+ };
+ if (subject.id === 'algebra' || subject.id === 'informatics' || subject.id === 'cpp') {
+  const pattern = subject.id === 'algebra' ? /^Экзамены и коллоквиумы\/Экзамен — подготовка\/(Краткие\/)?Билет \d+ —/ :
+   subject.id === 'informatics' ? /^Билеты \(ориентир\)\/(Краткие\/)?Билет \d+ —/ : /^Билеты C\+\+\/(Полные|Краткие)\/\d+ —/;
+  for (const doc of docs) {
+   if (!pattern.test(doc.path)) continue;
+   addDocument(doc, doc.path.includes('/Краткие/') ? 'Краткие' : 'Полные');
+  }
+ } else if (subject.id === 'matan') {
+  const groups = [['01 — Определения.md', 'Определения'], ['02 — Теоремы — кратко.md', 'Теоремы — кратко'], ['03 — Теоремы — полно.md', 'Теоремы — полно']];
+  for (const [file, folder] of groups) {
+   const doc = docs.find(d => d.path === 'Экзамены и коллоквиумы/Экзамен — подготовка/' + file);
+   if (!doc) continue;
+   const count = addCallouts(doc, folder);
+   const repeatFile = file.replace(/^0[123] — /, 'Коллоквиум — ');
+   const repeat = docs.find(d => d.path === 'Экзамены и коллоквиумы/Экзамен — подготовка/Повторение коллоквиума/' + repeatFile);
+   if (repeat) addCallouts(repeat, folder, count);
+  }
+ } else if (subject.id === 'topology') {
+  for (const doc of docs.filter(d => /^Экзамены и коллоквиумы\/Экзамен — подготовка\/0[12] — Билеты/.test(d.path))) {
+   addCallouts(doc, doc.path.includes('02 —') ? 'Краткие' : 'Полные');
+  }
+ } else if (subject.id === 'discrete') {
+  for (const doc of docs.filter(d => d.category === 'Экзамен' && /\/Билеты.*\.md$/.test(d.path))) {
+   addCallouts(doc, 'Билеты');
+  }
+ }
+ return entries;
+}
+function createTicketZip(entries) {
+ const encoder = new TextEncoder(), chunks = [], directory = [];
+ const crcTable = Uint32Array.from({length: 256}, (_, n) => {
+  let value = n;
+  for (let i = 0; i < 8; i++) value = (value & 1) ? 0xedb88320 ^ (value >>> 1) : value >>> 1;
+  return value >>> 0;
+ });
+ const crc32 = data => {
+  let crc = 0xffffffff;
+  for (const byte of data) crc = crcTable[(crc ^ byte) & 255] ^ (crc >>> 8);
+  return (crc ^ 0xffffffff) >>> 0;
+ };
+ const header = (size, fields) => {
+  const bytes = new Uint8Array(size), view = new DataView(bytes.buffer);
+  for (const [offset, value, width] of fields) {
+   if (width === 2) view.setUint16(offset, value, true);
+   else view.setUint32(offset, value, true);
+  }
+  return bytes;
+ };
+ let offset = 0, directorySize = 0;
+ if (entries.length > 65535) throw new Error('Слишком много файлов для ZIP');
+ for (const entry of entries) {
+  const name = encoder.encode(entry.name), data = encoder.encode(entry.text), crc = crc32(data);
+  if (name.length > 65535 || offset + data.length + name.length + 30 > 0xffffffff) throw new Error('Архив слишком большой');
+  const local = header(30, [[0,0x04034b50,4],[4,20,2],[6,0x800,2],[12,33,2],[14,crc,4],[18,data.length,4],[22,data.length,4],[26,name.length,2]]);
+  const central = header(46, [[0,0x02014b50,4],[4,20,2],[6,20,2],[8,0x800,2],[14,33,2],[16,crc,4],[20,data.length,4],[24,data.length,4],[28,name.length,2],[42,offset,4]]);
+  chunks.push(local, name, data); directory.push(central, name);
+  offset += local.length + name.length + data.length;
+  directorySize += central.length + name.length;
+ }
+ if (offset + directorySize + 22 > 0xffffffff) throw new Error('Архив слишком большой');
+ const end = header(22, [[0,0x06054b50,4],[8,entries.length,2],[10,entries.length,2],[12,directorySize,4],[16,offset,4]]);
+ return new Blob([...chunks, ...directory, end], {type:'application/zip'});
+}
+function mountExamArchive() {
+ if (content.querySelector('.exam-archive-download')) return;
+ const entries = ticketArchiveEntries();
+ if (!entries.length) return;
+ const button = document.createElement('button');
+ button.type = 'button'; button.className = 'exam-archive-download';
+ button.textContent = '↓ Скачать архив .md файлов';
+ button.onclick = () => {
+  try {
+   const url = URL.createObjectURL(createTicketZip(entries));
+   const link = document.createElement('a'); link.href = url;
+   link.download = subject.title.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_') + ' — билеты.zip';
+   document.body.append(link); link.click(); link.remove();
+   setTimeout(() => URL.revokeObjectURL(url), 30000);
+  } catch (error) {
+   button.textContent = 'Не удалось создать архив';
+   setTimeout(() => { button.textContent = '↓ Скачать архив .md файлов'; }, 3000);
+  }
+ };
+ const heading = content.querySelector('.section-title, .mc-hero');
+ if (heading) heading.append(button);
+}
 
 function downloadMarkdown(text, filename) {
  const blob = new Blob([text], {type:'text/markdown;charset=utf-8'});

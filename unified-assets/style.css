@@ -586,3 +586,14 @@ body[data-subject="informatics"] .hero h1, body[data-subject="informatics"] .her
 .algebra-ticket-preview .algebra-part > :last-child { margin-bottom: 0; }
 .algebra-ticket-preview .algebra-part-proof { border-top: 1px solid #40515e; padding-top: 13px; }
 .algebra-ticket-preview .algebra-section h3.algebra-back-substitution { border-top: 1px solid #40515e; padding-top: 15px; }
+
+/* Download the published ticket notes from each exam catalog. */
+.exam-archive-download {
+ border: 1px solid #405461; border-radius: 9px; background: #1b2933; color: #c5dce8;
+ padding: 8px 12px; font: 500 12px var(--sans); cursor: pointer; white-space: nowrap;
+}
+.exam-archive-download:hover, .exam-archive-download:focus-visible {
+ border-color: #83b4cb; color: #eef7fc;
+}
+.section-title:has(.exam-archive-download) { flex-wrap: wrap; gap: 10px 16px; }
+.mc-hero > .exam-archive-download { align-self: flex-start; }
