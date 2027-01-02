@@ -597,3 +597,17 @@ body[data-subject="informatics"] .hero h1, body[data-subject="informatics"] .her
 }
 .section-title:has(.exam-archive-download) { flex-wrap: wrap; gap: 10px 16px; }
 .mc-hero > .exam-archive-download { align-self: flex-start; }
+
+/* Proof routes retain their substeps and formulas in both ticket versions. */
+.algebra-ticket-preview .algebra-part-route {
+ border-left-color: #839caf; background: #1d2933; padding: 10px 15px;
+}
+.algebra-ticket-preview .algebra-part-route > p:first-child > strong {
+ color: #c4d6e1; font-weight: 650;
+}
+.algebra-ticket-preview .algebra-route-step {
+ color: #b6c8d4; margin: 10px 0 5px;
+}
+.algebra-ticket-preview .algebra-part-route mjx-container[display="true"] {
+ border-color: #435663;
+}
