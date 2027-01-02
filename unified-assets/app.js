@@ -19,7 +19,7 @@
 })();
 (async function(){
 var appScript=document.currentScript||Array.prototype.slice.call(document.scripts).find(function(s){return (s.src||s.getAttribute('src')||'').indexOf('unified-assets/app.js')>=0});function siteBase(){var style=document.querySelector('link[href*="unified-assets/style.css"]');try{if(style&&style.href)return new URL('../',style.href).href}catch(e){}var src=appScript&&(appScript.getAttribute('src')||appScript.src);try{var appUrl=new URL(src,document.baseURI);if(/^https?:$/.test(appUrl.protocol)||appUrl.protocol==='file:')return new URL('../',appUrl).href}catch(e){}try{var outer=new URL(window.parent.location.href),sourceUrl=new URL(outer.search.slice(1)),previewApp=new URL(src,sourceUrl);return new URL('../',previewApp).href}catch(e){}try{return new URL('../',window.location.href).href}catch(e){return './'}}var base=siteBase();
-var releaseVersion='20270102algebra20';var manifestData=await fetch(base+'subjects.json?v='+releaseVersion,{cache:'no-store'}).then(function(r){if(!r.ok)throw Error('subjects.json: '+r.status);return r.json()});var manifest=Array.isArray(manifestData)?manifestData:(manifestData.subjects||[]),updates=Array.isArray(manifestData)?await fetch(base+'updates.json?v='+releaseVersion,{cache:'no-store'}).then(function(r){return r.ok?r.json():[]}).catch(function(){return[]}):(manifestData.updates||[]);
+var releaseVersion='20270102proofBoundaries';var manifestData=await fetch(base+'subjects.json?v='+releaseVersion,{cache:'no-store'}).then(function(r){if(!r.ok)throw Error('subjects.json: '+r.status);return r.json()});var manifest=Array.isArray(manifestData)?manifestData:(manifestData.subjects||[]),updates=Array.isArray(manifestData)?await fetch(base+'updates.json?v='+releaseVersion,{cache:'no-store'}).then(function(r){return r.ok?r.json():[]}).catch(function(){return[]}):(manifestData.updates||[]);
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function findDoc(t,source){var target=t.split('#')[0].replace(/\\/g,'/').replace(/\.md$/i,'').normalize('NFC'),parts=target.split('/'),matches;if(parts.length>1){for(var i=0;i<parts.length-1;i++){var suffix=parts.slice(i).join('/');matches=docs.filter(function(d){var p=d.path.replace(/\.md$/i,'').normalize('NFC');return p===suffix||p.endsWith('/'+suffix)});if(matches.length===1)return matches[0];if(matches.length>1)return chooseDoc(matches,source)}return null}matches=docs.filter(function(d){return d.title.normalize('NFC')===target||((d.aliases||[]).some(function(a){return a.normalize('NFC')===target}))});return chooseDoc(matches,source)}
 function chooseDoc(matches,source){if(matches.length<=1)return matches[0]||null;if(source){function score(d){var a=source.path.split('/'),b=d.path.split('/'),n=0;for(var i=0;i<Math.min(a.length,b.length);i++){if(a[i]!==b[i])break;n++}var archived=source.path.toLowerCase().indexOf('- архив')>=0=== (d.path.toLowerCase().indexOf('- архив')>=0);return n*2+(archived?1:0)}var sorted=matches.slice().sort(function(a,b){return score(b)-score(a)});return score(sorted[0])!==score(sorted[1])?sorted[0]:null}return null}
@@ -393,7 +393,18 @@ function decorateAlgebraSection(section,number){
  const isProperties=number==='03'||number==='04'&&section.querySelector('h2').textContent.startsWith('2.');
  const start=(node,kind)=>{
   group=document.createElement('div');group.className='algebra-part algebra-part-'+kind;
+  if(kind==='proof'){group.setAttribute('role','group');group.setAttribute('aria-label','Доказательство');}
   node.before(group);group.append(node);
+ };
+ // QED belongs to the proof, while the following explanation belongs to
+ // the surrounding section. Inspect TeX before MathJax typesets it.
+ const finishProof=node=>{
+  if(!group?.classList.contains('algebra-part-proof'))return;
+  const text=node.textContent.trim();
+  if(/(?:\\(?:square|qed|Box|blacksquare)\b|[□∎])[\s$.,;:!]*$/.test(text)){
+   group.classList.add('algebra-proof-complete');
+   group=null;
+  }
  };
  Array.from(section.children).forEach(n=>{
   if(n.matches('h2'))return;
@@ -408,18 +419,20 @@ function decorateAlgebraSection(section,number){
   if(lead.startsWith('Обратный ход:')){group=null;n.classList.add('algebra-back-substitution');return;}
   // Ticket 07 names its properties explicitly in both versions.
   if(number==='07'&&/^(Совместимость со сложением и умножением|Сложение и умножение|Единственный остаток|Сокращение(?: взаимно простого множителя)?|(?:Существование обратного|Обратный) по модулю)\.$/.test(lead)){start(n,'statement');return;}
-  if(number==='07'&&/^(Доказательство корректности|Корректность)\.$/.test(lead)){start(n,'proof');return;}
+  if(number==='07'&&/^(Доказательство корректности|Корректность)\.$/.test(lead)){start(n,'proof');finishProof(n);return;}
   if(number==='07'&&/^(Пример|Почему корректность нужно проверять)\.$/.test(lead))group=null;
   const kind=/^(Дано|Тогда|Критерий\.|Критерий ассоциированности\.|Свойства производной\.|Теорема Вильсона\.|Значение на степени простого числа\.|(?:Теорема|Лемма|Предложение|Следствие)(?:\.| \d+\.\d+(?: \([^)]*\))?\.))/.test(lead)?'statement':
    /^(Маршрут доказательства|Маршрут|Идея доказательства|Как найти решение|Как решать)(?:[.:]|$)/.test(lead)?'route':
    /^(?:(?:Полное|Короткое|Краткое) )?Доказательство\.?$/i.test(lead)?'proof':null;
-  if(kind){start(n,kind);return;}
+  if(kind){start(n,kind);if(kind==='proof')finishProof(n);return;}
+  // Explicitly named commentary is outside a proof even when no QED is given.
+  if(lead&&group?.classList.contains('algebra-part-proof')&&/^(?:Пример|Замечание|Оговорка|Геометрический смысл|Почему|Определение)(?:[.:]|$)/.test(lead))group=null;
   if(lead&&group?.classList.contains('algebra-part-statement'))group=null;
   if(lead&&group?.classList.contains('algebra-part-route')){
    if(/^(Пример|Замечание|Следствие|Обратный ход|Дополнение)(?:[.:]|$)/.test(lead))group=null;
    else if(n.textContent.trim()===lead)n.classList.add('algebra-route-step');
   }
-  if(group)group.append(n);
+  if(group){group.append(n);finishProof(n);}
  });
  section.querySelectorAll('table').forEach(table=>{
   const wrap=document.createElement('div');wrap.className='algebra-table-wrap';table.before(wrap);wrap.append(table);

@@ -611,3 +611,17 @@ body[data-subject="informatics"] .hero h1, body[data-subject="informatics"] .her
 .algebra-ticket-preview .algebra-part-route mjx-container[display="true"] {
  border-color: #435663;
 }
+
+/* End proofs at QED and leave subsequent explanations in the section flow. */
+.algebra-ticket-preview .algebra-part-proof.algebra-proof-complete {
+  border-bottom: 1px solid #394a56;
+  padding-bottom: 12px;
+  margin-bottom: 19px;
+}
+.algebra-ticket-preview .algebra-proof-complete + p {
+  margin-top: 16px;
+}
+
+.algebra-ticket-preview .algebra-part-proof > p:first-child > strong:first-child {
+  color: #c9dce7;
+}
